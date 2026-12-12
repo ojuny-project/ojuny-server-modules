@@ -18,6 +18,9 @@
       # @option widget = "spin"; label = "Port"; group = "Nginx"; min = 1; max = 65535; description = "Loopback HTTP port for this instance. Use a different port for every enabled instance.";
       ojuny.@optionPath@.port = 8080;
 
+      # @option widget = "text"; label = "DNS label"; group = "Nginx"; description = "Subdomain label. The internal FQDN is <host_name>.<server-hostname>.<top-level-domain>.";
+      ojuny.@optionPath@.host_name = "@instanceName@";
+
       # @option widget = "text"; label = "Static root"; group = "Nginx"; nullable = true; description = "Directory served as the site root.";
       ojuny.@optionPath@.static_root = null;
 

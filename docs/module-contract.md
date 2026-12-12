@@ -147,6 +147,7 @@ renders it into `modules/server/<name>.nix` and rejects a missing token.
 | `@moduleName@` | Installed flake module name, `server-<name>`. |
 | `@name@` | Resolved service ID. |
 | `@optionRoot@` | Root option path under `ojuny`, without the instance. |
+| `@instanceName@` | Instance name for a quoted string, or an empty string. |
 | `@optionPath@` | Full option path under `ojuny`, including the instance. |
 | `@instance@` | `null` or a quoted instance name. |
 

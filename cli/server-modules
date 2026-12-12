@@ -500,6 +500,7 @@ def render_page(manifest: Manifest, resolved: Resolved, instance: str | None) ->
         "@optionRoot@": nix_escape(resolved.option_root),
         "@optionPath@": nix_escape(resolved.full_option_path(instance)),
         "@instance@": "null" if instance is None else f'"{nix_escape(instance)}"',
+        "@instanceName@": "" if instance is None else nix_escape(instance),
     }
     for token, value in tokens.items():
         template = template.replace(token, value)

@@ -15,7 +15,7 @@ import re
 import sys
 from pathlib import Path
 
-PAGE_TOKENS = (
+REQUIRED_PAGE_TOKENS = (
     "@input@",
     "@repo@",
     "@id@",
@@ -28,6 +28,8 @@ PAGE_TOKENS = (
     "@optionPath@",
     "@instance@",
 )
+
+PAGE_TOKENS = REQUIRED_PAGE_TOKENS + ("@instanceName@",)
 
 TOKEN_PATTERN = re.compile(r"@[A-Za-z][A-Za-z0-9]*@")
 HEADER_PATTERN = re.compile(
@@ -216,7 +218,7 @@ def check_tokens(root: Path) -> list[str]:
     for path in page_files(root):
         text = path.read_text(encoding="utf-8")
         relative = path.relative_to(root)
-        for token in PAGE_TOKENS:
+        for token in REQUIRED_PAGE_TOKENS:
             if token not in text:
                 errors.append(f"{relative}: missing page token {token}")
         for token in TOKEN_PATTERN.findall(text):

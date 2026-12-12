@@ -239,6 +239,46 @@ class CliTest(unittest.TestCase):
         result = self.cli("--yes", "remove", "tests_repo:databases", check=False)
         self.assertEqual(result.returncode, 4)
 
+    def test_hyphenated_repository_prefix_is_normalized_for_options(self) -> None:
+        canonical = {
+            "name": "ojuny-server-modules",
+            "input": "ojuny-server-modules",
+            "declaredUrl": "github:tests/canonical",
+            "lockedUrl": "github:tests/canonical",
+            "rev": "abc123",
+            "path": str(ROOT),
+            "enabled": True,
+            "prio": 0,
+        }
+        other = {
+            "name": "other-repo",
+            "input": "other-repo",
+            "declaredUrl": "github:tests/other",
+            "lockedUrl": "github:tests/other",
+            "rev": "def456",
+            "path": str(ROOT),
+            "enabled": True,
+            "prio": 0,
+        }
+        first = module("databases", option_path="databases")
+        first["repo"] = "ojuny-server-modules"
+        first["requiresRepositories"] = ["ojuny-server-modules"]
+        second = module("databases", option_path="databases")
+        second["repo"] = "other-repo"
+        second["requiresRepositories"] = ["other-repo"]
+        self.write_manifest(
+            repositories=[canonical, other],
+            modules=[first, second],
+            policy="prefix",
+        )
+        listed = json.loads(self.cli("--json", "list").stdout)
+        names = {entry["resolvedId"] for entry in listed["modules"]}
+        self.assertEqual(names, {"ojuny-server-modules_databases", "other-repo_databases"})
+        self.cli("--yes", "install", "ojuny-server-modules:databases")
+        page = self.installed("ojuny-server-modules_databases")
+        self.assertTrue(page.is_file())
+        self.assertIn("ojuny.ojuny_server_modules_databases.enable", page.read_text())
+
     def test_equal_priority_conflict(self) -> None:
         other_repo = {
             "name": "other_repo",

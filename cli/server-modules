@@ -26,7 +26,7 @@ EXIT_NOT_INSTALLED = 8
 EXIT_STALE = 9
 EXIT_MANIFEST = 10
 
-REPO_RE = re.compile(r"^[a-z][a-z0-9_]*$")
+REPO_RE = re.compile(r"^[a-z][a-z0-9_-]*$")
 MODULE_RE = re.compile(r"^[a-z][a-z0-9-]*$")
 OPTION_RE = re.compile(r"^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$")
 INSTANCE_RE = re.compile(r"^[a-z][a-z0-9_]*$")
@@ -265,8 +265,9 @@ class Installed:
 
 
 def prefix_option_root(repo: str, option_path: str) -> str:
+    prefix = repo.replace("-", "_")
     head, separator, tail = option_path.partition(".")
-    return f"{repo}_{head}{separator}{tail}"
+    return f"{prefix}_{head}{separator}{tail}"
 
 
 def nix_escape(value: str) -> str:

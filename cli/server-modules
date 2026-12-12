@@ -480,10 +480,14 @@ def render_page(manifest: Manifest, resolved: Resolved, instance: str | None) ->
     repository_root = Path(repository.path).resolve()
     template_path = Path(module.page)
     resolved_template = template_path.resolve()
-    if not resolved_template.is_relative_to(repository_root):
+    store_root = Path("/nix/store")
+    allowed = resolved_template.is_relative_to(repository_root) or resolved_template.is_relative_to(store_root)
+    if not allowed:
         raise CliError(EXIT_UNSAFE, f"page template is outside its repository: {template_path}")
     if template_path.is_symlink():
         raise CliError(EXIT_UNSAFE, f"page template is a symlink: {template_path}")
+    if template_path.suffix != ".nix":
+        raise CliError(EXIT_UNSAFE, f"page template is not a Nix file: {template_path}")
     if not resolved_template.is_file():
         raise CliError(EXIT_MANIFEST, f"page template is not available: {template_path}")
     template = resolved_template.read_text(encoding="utf-8")

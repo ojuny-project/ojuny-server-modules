@@ -36,8 +36,8 @@ let
         else if locked ? path then
           toString locked.path
         else
-          "";
-      rev = locked.rev or "";
+          toString (value.outPath or "");
+      rev = locked.rev or (if locked ? narHash then locked.narHash else "local");
       buildRepository =
         name: repository:
         let
@@ -176,7 +176,7 @@ in
         };
       };
 
-      imports = map (page: lib.mkIf cfg.enable nixosModules.${page.moduleName}) gatedPages;
+      imports = map (page: nixosModules.${page.moduleName}) gatedPages;
 
       config = {
         assertions = [

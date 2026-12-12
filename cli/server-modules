@@ -1,0 +1,1271 @@
+#!/usr/bin/env python3
+"""server-modules: catalogue, render, install and check server module pages."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Iterable
+
+VERSION = "0.1.0"
+
+EXIT_OK = 0
+EXIT_USAGE = 2
+EXIT_VALIDATION = 3
+EXIT_CONFLICT = 4
+EXIT_MISSING = 5
+EXIT_UNSAFE = 6
+EXIT_GIT = 7
+EXIT_NOT_INSTALLED = 8
+EXIT_STALE = 9
+EXIT_MANIFEST = 10
+
+REPO_RE = re.compile(r"^[a-z][a-z0-9_]*$")
+MODULE_RE = re.compile(r"^[a-z][a-z0-9-]*$")
+OPTION_RE = re.compile(r"^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$")
+INSTANCE_RE = re.compile(r"^[a-z][a-z0-9_]*$")
+HEADER_RE = re.compile(
+    r"#\s*@server-module\s+repo=(\S+)\s+input=(\S+)\s+id=(\S+)\s+rev=(\S+)\s+backendVersion=(\d+)"
+)
+TOKEN_RE = re.compile(r"@[A-Za-z][A-Za-z0-9]*@")
+
+
+class CliError(Exception):
+    def __init__(self, code: int, message: str) -> None:
+        super().__init__(message)
+        self.code = code
+        self.message = message
+
+
+@dataclass
+class Repository:
+    name: str
+    input: str
+    declared_url: str
+    locked_url: str
+    rev: str
+    path: str
+    enabled: bool
+    prio: int
+
+    @classmethod
+    def from_json(cls, data: dict[str, Any]) -> "Repository":
+        def text(key: str) -> str:
+            value = data.get(key)
+            if not isinstance(value, str) or not value:
+                raise CliError(EXIT_MANIFEST, f"repository field {key} must be a non-empty string")
+            return value
+
+        name = text("name")
+        if not REPO_RE.match(name):
+            raise CliError(EXIT_MANIFEST, f"invalid repository name: {name}")
+        return cls(
+            name=name,
+            input=text("input"),
+            declared_url=text("declaredUrl"),
+            locked_url=text("lockedUrl"),
+            rev=text("rev"),
+            path=text("path"),
+            enabled=bool(data.get("enabled", False)),
+            prio=int(data.get("prio", 0)),
+        )
+
+
+@dataclass
+class Module:
+    repo: str
+    id: str
+    name: str
+    description: str
+    version: int
+    backend_version: int
+    kind: str
+    option_path: str | None
+    page: str | None
+    factory: str | None
+    dependencies: list[str]
+    requires_repositories: list[str]
+    reusable: bool
+    default_instance: str | None
+    members: list[str]
+
+    @classmethod
+    def from_json(cls, data: dict[str, Any]) -> "Module":
+        def text(key: str, required: bool = True) -> str:
+            value = data.get(key)
+            if value is None and not required:
+                return ""
+            if not isinstance(value, str) or not value:
+                raise CliError(EXIT_MANIFEST, f"module field {key} must be a non-empty string")
+            return value
+
+        def integer(key: str) -> int:
+            value = data.get(key)
+            if not isinstance(value, int):
+                raise CliError(EXIT_MANIFEST, f"module field {key} must be an integer")
+            return value
+
+        def string_list(key: str) -> list[str]:
+            value = data.get(key, [])
+            if not isinstance(value, list) or any(not isinstance(item, str) for item in value):
+                raise CliError(EXIT_MANIFEST, f"module field {key} must be a list of strings")
+            return value
+
+        repo = text("repo")
+        module_id = text("id")
+        kind = text("kind")
+        if not MODULE_RE.match(module_id):
+            raise CliError(EXIT_MANIFEST, f"invalid module id: {module_id}")
+        if kind not in {"service", "reusable", "meta"}:
+            raise CliError(EXIT_MANIFEST, f"invalid module kind: {kind}")
+        option_path = data.get("optionPath")
+        page = data.get("page")
+        factory = data.get("factory")
+        if kind == "meta":
+            if option_path or page or factory:
+                raise CliError(EXIT_MANIFEST, f"meta module {module_id} must not have optionPath, page or factory")
+        else:
+            if not isinstance(option_path, str) or not OPTION_RE.match(option_path):
+                raise CliError(EXIT_MANIFEST, f"invalid optionPath on {module_id}")
+            if not isinstance(page, str) or not page:
+                raise CliError(EXIT_MANIFEST, f"missing page on {module_id}")
+            if not isinstance(factory, str) or not factory:
+                raise CliError(EXIT_MANIFEST, f"missing factory on {module_id}")
+        reusable = bool(data.get("reusable", False))
+        if kind == "reusable" and not reusable:
+            raise CliError(EXIT_MANIFEST, f"{module_id} must set reusable true")
+        if kind != "reusable" and reusable:
+            raise CliError(EXIT_MANIFEST, f"{module_id} must not set reusable true")
+        default_instance = data.get("defaultInstance")
+        if default_instance is not None and not isinstance(default_instance, str):
+            raise CliError(EXIT_MANIFEST, f"invalid defaultInstance on {module_id}")
+        members = string_list("members")
+        if kind == "meta" and not members:
+            raise CliError(EXIT_MANIFEST, f"meta module {module_id} has no members")
+        if kind != "meta" and members:
+            raise CliError(EXIT_MANIFEST, f"module {module_id} must not have members")
+        return cls(
+            repo=repo,
+            id=module_id,
+            name=text("name"),
+            description=text("description"),
+            version=integer("version"),
+            backend_version=integer("backendVersion"),
+            kind=kind,
+            option_path=option_path,
+            page=page,
+            factory=factory,
+            dependencies=string_list("dependencies"),
+            requires_repositories=string_list("requiresRepositories"),
+            reusable=reusable,
+            default_instance=default_instance,
+            members=members,
+        )
+
+
+@dataclass
+class Manifest:
+    path: Path
+    policy: str
+    api_version: int
+    base_contract_version: int
+    repositories: dict[str, Repository]
+    modules: list[Module]
+
+    @classmethod
+    def load(cls, path: Path) -> "Manifest":
+        if not path.is_file():
+            raise CliError(EXIT_MANIFEST, f"manifest not found: {path}")
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as error:
+            raise CliError(EXIT_MANIFEST, f"cannot read manifest: {error}") from error
+        if not isinstance(data, dict):
+            raise CliError(EXIT_MANIFEST, "manifest must be a JSON object")
+        policy = data.get("duplicatePolicy", "priority")
+        if policy not in {"priority", "prefix"}:
+            raise CliError(EXIT_MANIFEST, f"invalid duplicatePolicy: {policy}")
+        repositories: dict[str, Repository] = {}
+        for entry in data.get("repositories", []):
+            if not isinstance(entry, dict):
+                raise CliError(EXIT_MANIFEST, "repository entry must be an object")
+            repository = Repository.from_json(entry)
+            if repository.name in repositories:
+                raise CliError(EXIT_MANIFEST, f"duplicate repository name: {repository.name}")
+            repositories[repository.name] = repository
+        modules: list[Module] = []
+        seen: set[tuple[str, str]] = set()
+        for entry in data.get("modules", []):
+            if not isinstance(entry, dict):
+                raise CliError(EXIT_MANIFEST, "module entry must be an object")
+            module = Module.from_json(entry)
+            if module.repo not in repositories:
+                raise CliError(EXIT_MANIFEST, f"module {module.repo}:{module.id} names an unknown repository")
+            key = (module.repo, module.id)
+            if key in seen:
+                raise CliError(EXIT_MANIFEST, f"duplicate module: {module.repo}:{module.id}")
+            seen.add(key)
+            modules.append(module)
+        return cls(
+            path=path,
+            policy=policy,
+            api_version=int(data.get("apiVersion", 1)),
+            base_contract_version=int(data.get("baseContractVersion", 1)),
+            repositories=repositories,
+            modules=modules,
+        )
+
+    def module(self, repo: str, module_id: str) -> Module:
+        for module in self.modules:
+            if module.repo == repo and module.id == module_id:
+                return module
+        raise CliError(EXIT_MISSING, f"module not found: {repo}:{module_id}")
+
+    def modules_for(self, module_id: str) -> list[Module]:
+        return [module for module in self.modules if module.id == module_id]
+
+    def module_by_id(self, module_id: str) -> Module | None:
+        matches = self.modules_for(module_id)
+        if len(matches) == 1:
+            return matches[0]
+        return None
+
+
+@dataclass
+class Resolved:
+    module: Module
+    resolved_id: str
+    option_root: str
+
+    def full_name(self, instance: str | None = None) -> str:
+        return f"{self.resolved_id}_{instance}" if instance else self.resolved_id
+
+    def full_option_path(self, instance: str | None = None) -> str:
+        return f"{self.option_root}.{instance}" if instance else self.option_root
+
+    def nix_module_name(self, instance: str | None = None) -> str:
+        return f"server-{self.full_name(instance)}"
+
+
+@dataclass
+class Installed:
+    path: Path
+    name: str
+    repo: str
+    input: str
+    module_id: str
+    rev: str
+    backend_version: int
+
+
+def prefix_option_root(repo: str, option_path: str) -> str:
+    head, separator, tail = option_path.partition(".")
+    return f"{repo}_{head}{separator}{tail}"
+
+
+def nix_escape(value: str) -> str:
+    return value.replace("\\", "\\\\").replace('"', '\\"').replace("${", "\\${")
+
+
+def confirm(message: str, assume_yes: bool) -> None:
+    if assume_yes:
+        return
+    if not sys.stdin.isatty():
+        raise CliError(EXIT_USAGE, "confirmation required; pass --yes")
+    answer = input(f"{message} [y/N] ").strip().lower()
+    if answer not in {"y", "yes"}:
+        raise CliError(EXIT_USAGE, "aborted")
+
+
+def git(flake: Path, *args: str) -> None:
+    result = subprocess.run(
+        ["git", "-C", str(flake), *args],
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    if result.returncode != 0:
+        message = result.stderr.strip() or result.stdout.strip() or "git failed"
+        raise CliError(EXIT_GIT, message)
+
+
+def scan_installed(flake: Path) -> tuple[list[Installed], list[dict[str, str]]]:
+    directory = flake / "modules" / "server"
+    installed: list[Installed] = []
+    errors: list[dict[str, str]] = []
+    if not directory.is_dir():
+        return installed, errors
+    for path in sorted(directory.glob("*.nix")):
+        text = path.read_text(encoding="utf-8", errors="replace")
+        match = HEADER_RE.search(text[:4000])
+        if not match:
+            errors.append(
+                {
+                    "severity": "error",
+                    "code": "malformed-header",
+                    "path": str(path),
+                    "message": "missing @server-module provenance header",
+                }
+            )
+            continue
+        repo, input_name, module_id, rev, backend_version = match.groups()
+        installed.append(
+            Installed(
+                path=path,
+                name=path.stem,
+                repo=repo,
+                input=input_name,
+                module_id=module_id,
+                rev=rev,
+                backend_version=int(backend_version),
+            )
+        )
+    return installed, errors
+
+
+def installed_by_name(installed: Iterable[Installed]) -> dict[str, Installed]:
+    return {page.name: page for page in installed}
+
+
+def resolve_ref(manifest: Manifest, ref: str) -> Module:
+    if ":" in ref:
+        repo, module_id = ref.split(":", 1)
+        if not repo or not module_id:
+            raise CliError(EXIT_USAGE, f"invalid module reference: {ref}")
+        return manifest.module(repo, module_id)
+    module = manifest.module_by_id(ref)
+    if module is None:
+        matches = manifest.modules_for(ref)
+        if not matches:
+            raise CliError(EXIT_MISSING, f"module not found: {ref}")
+        names = ", ".join(f"{item.repo}:{item.id}" for item in matches)
+        raise CliError(EXIT_CONFLICT, f"module reference is ambiguous: {names}")
+    return module
+
+
+def resolve_policy(manifest: Manifest, enabled_only: bool) -> dict[tuple[str, str], Resolved]:
+    repositories = {
+        name: repository
+        for name, repository in manifest.repositories.items()
+        if repository.enabled or not enabled_only
+    }
+    groups: dict[str, list[Module]] = {}
+    for module in manifest.modules:
+        if module.repo not in repositories:
+            continue
+        groups.setdefault(module.id, []).append(module)
+    resolved: dict[tuple[str, str], Resolved] = {}
+    for module_id, group in groups.items():
+        if manifest.policy == "priority":
+            ordered = sorted(
+                group,
+                key=lambda module: (-repositories[module.repo].prio, module.repo),
+            )
+            winner = ordered[0]
+            if len(ordered) > 1:
+                second = ordered[1]
+                if repositories[winner.repo].prio == repositories[second.repo].prio:
+                    raise CliError(
+                        EXIT_CONFLICT,
+                        f"equal priority for module {module_id}: {winner.repo} and {second.repo}",
+                    )
+            resolved[(winner.repo, winner.id)] = Resolved(
+                module=winner,
+                resolved_id=winner.id,
+                option_root=winner.option_path or "",
+            )
+        else:
+            for module in group:
+                if len(group) > 1:
+                    resolved_id = f"{module.repo}_{module.id}"
+                    option_root = prefix_option_root(module.repo, module.option_path or "")
+                else:
+                    resolved_id = module.id
+                    option_root = module.option_path or ""
+                resolved[(module.repo, module.id)] = Resolved(
+                    module=module,
+                    resolved_id=resolved_id,
+                    option_root=option_root,
+                )
+    return resolved
+
+
+def resolve_one(manifest: Manifest, repo: str, module_id: str, enabled_only: bool = False) -> Resolved:
+    module = manifest.module(repo, module_id)
+    resolved = resolve_policy(manifest, enabled_only=enabled_only)
+    key = (repo, module_id)
+    if key not in resolved:
+        winner = next(
+            (item for item in resolved.values() if item.module.id == module_id),
+            None,
+        )
+        detail = f"; winner is {winner.module.repo}:{winner.module.id}" if winner else ""
+        raise CliError(EXIT_CONFLICT, f"module {repo}:{module_id} is not the resolved provider{detail}")
+    result = resolved[key]
+    if module.kind == "meta":
+        raise CliError(EXIT_USAGE, f"{module_id} is a meta-module; use ensure")
+    return result
+
+
+def dependency_targets(manifest: Manifest, module: Module) -> list[tuple[str, str]]:
+    targets: list[tuple[str, str]] = []
+    for dependency in module.dependencies:
+        if ":" in dependency:
+            repo, module_id = dependency.split(":", 1)
+            if not repo or not module_id:
+                raise CliError(EXIT_VALIDATION, f"invalid dependency on {module.repo}:{module.id}: {dependency}")
+            targets.append((repo, module_id))
+        else:
+            targets.append((module.repo, dependency))
+    return targets
+
+
+def member_targets(manifest: Manifest, module: Module) -> list[tuple[str, str]]:
+    targets: list[tuple[str, str]] = []
+    for member in module.members:
+        if ":" in member:
+            repo, module_id = member.split(":", 1)
+            if not repo or not module_id:
+                raise CliError(EXIT_VALIDATION, f"invalid member on {module.repo}:{module.id}: {member}")
+            targets.append((repo, module_id))
+        else:
+            targets.append((module.repo, member))
+    return targets
+
+
+def check_required_repositories(manifest: Manifest, module: Module) -> None:
+    for repo_name in module.requires_repositories:
+        repository = manifest.repositories.get(repo_name)
+        if repository is None:
+            raise CliError(EXIT_MISSING, f"required repository is missing: {repo_name}")
+        if not repository.locked_url or not repository.rev:
+            raise CliError(EXIT_MISSING, f"required repository is not locked: {repo_name}")
+
+
+def page_path(flake: Path, resolved: Resolved, instance: str | None) -> Path:
+    return flake / "modules" / "server" / f"{resolved.full_name(instance)}.nix"
+
+
+def read_installed(path: Path) -> Installed | None:
+    if not path.is_file():
+        return None
+    text = path.read_text(encoding="utf-8", errors="replace")
+    match = HEADER_RE.search(text[:4000])
+    if not match:
+        return None
+    repo, input_name, module_id, rev, backend_version = match.groups()
+    return Installed(
+        path=path,
+        name=path.stem,
+        repo=repo,
+        input=input_name,
+        module_id=module_id,
+        rev=rev,
+        backend_version=int(backend_version),
+    )
+
+
+def render_page(manifest: Manifest, resolved: Resolved, instance: str | None) -> str:
+    module = resolved.module
+    if not module.page:
+        raise CliError(EXIT_USAGE, f"{module.id} has no page")
+    repository = manifest.repositories[module.repo]
+    repository_root = Path(repository.path).resolve()
+    template_path = Path(module.page)
+    resolved_template = template_path.resolve()
+    if not resolved_template.is_relative_to(repository_root):
+        raise CliError(EXIT_UNSAFE, f"page template is outside its repository: {template_path}")
+    if template_path.is_symlink():
+        raise CliError(EXIT_UNSAFE, f"page template is a symlink: {template_path}")
+    if not resolved_template.is_file():
+        raise CliError(EXIT_MANIFEST, f"page template is not available: {template_path}")
+    template = resolved_template.read_text(encoding="utf-8")
+    repository = manifest.repositories[module.repo]
+    tokens = {
+        "@input@": nix_escape(repository.input),
+        "@repo@": nix_escape(repository.name),
+        "@id@": nix_escape(module.id),
+        "@rev@": nix_escape(repository.rev),
+        "@backendVersion@": str(module.backend_version),
+        "@factory@": nix_escape(module.factory or ""),
+        "@moduleName@": nix_escape(resolved.nix_module_name(instance)),
+        "@name@": nix_escape(resolved.full_name(instance)),
+        "@optionRoot@": nix_escape(resolved.option_root),
+        "@optionPath@": nix_escape(resolved.full_option_path(instance)),
+        "@instance@": "null" if instance is None else f'"{nix_escape(instance)}"',
+    }
+    for token, value in tokens.items():
+        template = template.replace(token, value)
+    leftover = TOKEN_RE.findall(template)
+    if leftover:
+        raise CliError(EXIT_VALIDATION, f"unrendered page tokens: {', '.join(sorted(set(leftover)))}")
+    return template
+
+
+def validate_instance(module: Module, instance: str | None) -> None:
+    if module.reusable:
+        if not instance:
+            raise CliError(EXIT_USAGE, f"{module.id} is reusable; pass --instance")
+        if not INSTANCE_RE.match(instance):
+            raise CliError(EXIT_USAGE, f"invalid instance name: {instance}")
+    elif instance is not None:
+        raise CliError(EXIT_USAGE, f"{module.id} is not reusable; do not pass --instance")
+
+
+def install_page(
+    manifest: Manifest,
+    flake: Path,
+    resolved: Resolved,
+    instance: str | None,
+    reinstall: bool,
+    quiet: bool = False,
+) -> str:
+    module = resolved.module
+    validate_instance(module, instance)
+    path = page_path(flake, resolved, instance)
+    existing = read_installed(path)
+    if path.exists() and existing is None:
+        raise CliError(EXIT_CONFLICT, f"page exists without a provenance header: {path}")
+    if existing is not None:
+        if not reinstall:
+            if existing.backend_version == module.backend_version:
+                return "already installed"
+            raise CliError(
+                EXIT_STALE,
+                f"{path.name} is at backend version {existing.backend_version}, expected {module.backend_version}; use reinstall",
+            )
+    content = render_page(manifest, resolved, instance)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(content, encoding="utf-8")
+    relative = path.relative_to(flake)
+    git(flake, "add", "--", str(relative))
+    if not quiet:
+        print(f"installed {relative}")
+    return "installed"
+
+
+def ensure_dependencies(
+    manifest: Manifest,
+    flake: Path,
+    resolved: Resolved,
+    visited: set[tuple[str, str]] | None = None,
+) -> None:
+    visited = visited or set()
+    key = (resolved.module.repo, resolved.module.id)
+    if key in visited:
+        raise CliError(EXIT_VALIDATION, f"dependency cycle at {key[0]}:{key[1]}")
+    visited.add(key)
+    for repo, module_id in dependency_targets(manifest, resolved.module):
+        dependency = resolve_one(manifest, repo, module_id)
+        validate_instance(dependency.module, None)
+        ensure_dependencies(manifest, flake, dependency, visited)
+        path = page_path(flake, dependency, None)
+        existing = read_installed(path)
+        if existing is None:
+            install_page(manifest, flake, dependency, None, reinstall=False, quiet=True)
+        elif existing.backend_version != dependency.module.backend_version:
+            raise CliError(
+                EXIT_STALE,
+                f"dependency {path.name} is at backend version {existing.backend_version}, expected {dependency.module.backend_version}; reinstall it first",
+            )
+    visited.remove(key)
+
+
+def dependents(manifest: Manifest, installed: list[Installed], target: Module) -> list[Installed]:
+    result: list[Installed] = []
+    target_key = (target.repo, target.id)
+    for page in installed:
+        try:
+            module = manifest.module(page.repo, page.module_id)
+        except CliError:
+            continue
+        for repo, module_id in dependency_targets(manifest, module):
+            if (repo, module_id) == target_key:
+                result.append(page)
+                break
+    return result
+
+
+def command_install(args: argparse.Namespace, manifest: Manifest) -> int:
+    module = resolve_ref(manifest, args.ref)
+    if module.kind == "meta":
+        return command_ensure(args, manifest)
+    resolved = resolve_one(manifest, module.repo, module.id)
+    check_required_repositories(manifest, module)
+    validate_instance(module, args.instance)
+    page = page_path(args.flake, resolved, args.instance)
+    existing = read_installed(page)
+    if page.exists() and existing is None:
+        raise CliError(EXIT_CONFLICT, f"page exists without a provenance header: {page.relative_to(args.flake)}")
+    if existing is not None and not args.reinstall:
+        if existing.backend_version == module.backend_version:
+            ensure_dependencies(manifest, args.flake, resolved)
+            print(f"already installed {page.relative_to(args.flake)}")
+            return EXIT_OK
+        raise CliError(
+            EXIT_STALE,
+            f"{page.name} is at backend version {existing.backend_version}, expected {module.backend_version}; use reinstall",
+        )
+    confirm(f"install {module.repo}:{module.id} from {module.repo} into {page.relative_to(args.flake)}", args.yes)
+    ensure_dependencies(manifest, args.flake, resolved)
+    install_page(manifest, args.flake, resolved, args.instance, args.reinstall, quiet=True)
+    print(f"installed {page.relative_to(args.flake)}")
+    return EXIT_OK
+
+
+def command_ensure(args: argparse.Namespace, manifest: Manifest) -> int:
+    module = resolve_ref(manifest, args.ref)
+    if module.kind != "meta":
+        raise CliError(EXIT_USAGE, f"{module.id} is not a meta-module")
+    check_required_repositories(manifest, module)
+    confirm(f"ensure {module.repo}:{module.id} and its member pages", args.yes)
+    warnings: list[str] = []
+    installed, _ = scan_installed(args.flake)
+    installed_names = installed_by_name(installed)
+    for repo, module_id in member_targets(manifest, module):
+        member = resolve_one(manifest, repo, module_id)
+        check_required_repositories(manifest, member.module)
+        validate_instance(member.module, None)
+        path = page_path(args.flake, member, None)
+        existing = installed_names.get(path.stem)
+        if existing is None:
+            ensure_dependencies(manifest, args.flake, member)
+            install_page(manifest, args.flake, member, None, reinstall=False, quiet=True)
+            print(f"installed {path.relative_to(args.flake)}")
+        elif existing.backend_version != member.module.backend_version:
+            warnings.append(
+                f"{path.name} is at backend version {existing.backend_version}, expected {member.module.backend_version}"
+            )
+    for warning in warnings:
+        print(f"warning: {warning}", file=sys.stderr)
+    return EXIT_OK
+
+
+def command_reinstall(args: argparse.Namespace, manifest: Manifest) -> int:
+    module = resolve_ref(manifest, args.ref)
+    if module.kind == "meta":
+        raise CliError(EXIT_USAGE, f"{module.id} is a meta-module; reinstall its members individually")
+    resolved = resolve_one(manifest, module.repo, module.id)
+    check_required_repositories(manifest, module)
+    validate_instance(module, args.instance)
+    page = page_path(args.flake, resolved, args.instance)
+    if not page.is_file():
+        raise CliError(EXIT_NOT_INSTALLED, f"page is not installed: {page.relative_to(args.flake)}")
+    confirm(f"reinstall {page.relative_to(args.flake)} and overwrite local edits", args.yes)
+    install_page(manifest, args.flake, resolved, args.instance, reinstall=True, quiet=True)
+    print(f"reinstalled {page.relative_to(args.flake)}")
+    return EXIT_OK
+
+
+def command_remove(args: argparse.Namespace, manifest: Manifest) -> int:
+    module = resolve_ref(manifest, args.ref)
+    if module.kind == "meta":
+        raise CliError(EXIT_USAGE, f"{module.id} is a meta-module; remove its members individually")
+    resolved = resolve_one(manifest, module.repo, module.id)
+    validate_instance(module, args.instance)
+    page = page_path(args.flake, resolved, args.instance)
+    if not page.is_file():
+        raise CliError(EXIT_NOT_INSTALLED, f"page is not installed: {page.relative_to(args.flake)}")
+    text = page.read_text(encoding="utf-8", errors="replace")
+    enable_match = re.search(
+        rf"ojuny\.{re.escape(resolved.full_option_path(args.instance))}\.enable\s*=\s*(true|false)",
+        text,
+    )
+    if enable_match and enable_match.group(1) == "true":
+        raise CliError(EXIT_CONFLICT, f"{page.name} is enabled; disable it and rebuild before removal")
+    if not enable_match and not args.force:
+        raise CliError(EXIT_USAGE, f"{page.name} has no readable enable assignment; pass --force")
+    installed, _ = scan_installed(args.flake)
+    blockers = dependents(manifest, installed, module)
+    if blockers:
+        names = ", ".join(blocker.name for blocker in blockers)
+        raise CliError(EXIT_CONFLICT, f"{page.name} is required by: {names}")
+    confirm(f"remove {page.relative_to(args.flake)}", args.yes)
+    page.unlink()
+    relative = page.relative_to(args.flake)
+    git(args.flake, "add", "-u", "--", str(relative))
+    print(f"removed {relative}")
+    return EXIT_OK
+
+
+def module_record(manifest: Manifest, resolved: Resolved, installed: dict[str, Installed]) -> dict[str, Any]:
+    module = resolved.module
+    page_name = resolved.full_name(None)
+    page = installed.get(page_name)
+    available = True
+    reason = None
+    for repo_name in module.requires_repositories:
+        repository = manifest.repositories.get(repo_name)
+        if repository is None:
+            available = False
+            reason = f"required repository is missing: {repo_name}"
+            break
+        if not repository.locked_url or not repository.rev:
+            available = False
+            reason = f"required repository is not locked: {repo_name}"
+            break
+    repository = manifest.repositories[module.repo]
+    return {
+        "repo": module.repo,
+        "id": module.id,
+        "resolvedId": resolved.resolved_id,
+        "name": module.name,
+        "description": module.description,
+        "version": module.version,
+        "backendVersion": module.backend_version,
+        "kind": module.kind,
+        "reusable": module.reusable,
+        "optionPath": resolved.option_root,
+        "page": module.page,
+        "input": repository.input,
+        "rev": repository.rev,
+        "dependencies": module.dependencies,
+        "requiresRepositories": module.requires_repositories,
+        "installed": page is not None,
+        "installedVersion": page.backend_version if page else None,
+        "available": available,
+        "reason": reason,
+    }
+
+
+def command_list(args: argparse.Namespace, manifest: Manifest) -> int:
+    resolved = resolve_policy(manifest, enabled_only=True)
+    installed, _ = scan_installed(args.flake)
+    installed_names = installed_by_name(installed)
+    records = [
+        module_record(manifest, item, installed_names)
+        for item in resolved.values()
+        if not args.repo or item.module.repo == args.repo
+    ]
+    records.sort(key=lambda record: (record["repo"], record["resolvedId"]))
+    if args.json:
+        print(
+            json.dumps(
+                {
+                    "schemaVersion": 1,
+                    "duplicatePolicy": manifest.policy,
+                    "repositories": [
+                        {
+                            "name": repository.name,
+                            "input": repository.input,
+                            "declaredUrl": repository.declared_url,
+                            "lockedUrl": repository.locked_url,
+                            "rev": repository.rev,
+                            "enabled": repository.enabled,
+                            "prio": repository.prio,
+                        }
+                        for repository in manifest.repositories.values()
+                    ],
+                    "modules": records,
+                },
+                indent=2,
+            )
+        )
+        return EXIT_OK
+    print(f"{'REPO':<24} {'ID':<24} {'KIND':<10} {'VERSION':<8} {'INSTALLED':<10} NAME")
+    for record in records:
+        installed_text = "yes" if record["installed"] else "no"
+        print(
+            f"{record['repo']:<24} {record['resolvedId']:<24} {record['kind']:<10} "
+            f"{record['version']:<8} {installed_text:<10} {record['name']}"
+        )
+    return EXIT_OK
+
+
+def command_show(args: argparse.Namespace, manifest: Manifest) -> int:
+    module = resolve_ref(manifest, args.ref)
+    if module.kind == "meta":
+        resolved = Resolved(module=module, resolved_id=module.id, option_root="")
+    else:
+        resolved = resolve_one(manifest, module.repo, module.id)
+    installed, _ = scan_installed(args.flake)
+    record = module_record(manifest, resolved, installed_by_name(installed))
+    if args.json:
+        print(json.dumps(record, indent=2))
+        return EXIT_OK
+    for key, value in record.items():
+        print(f"{key}: {value}")
+    return EXIT_OK
+
+
+def command_render(args: argparse.Namespace, manifest: Manifest) -> int:
+    module = resolve_ref(manifest, args.ref)
+    if module.kind == "meta":
+        pages = []
+        for repo, module_id in member_targets(manifest, module):
+            member = resolve_one(manifest, repo, module_id)
+            pages.append({"member": f"{repo}:{module_id}", "content": render_page(manifest, member, None)})
+        if args.json:
+            print(json.dumps({"module": module.id, "pages": pages}, indent=2))
+        else:
+            for page in pages:
+                print(f"===== {page['member']} =====")
+                print(page["content"])
+        return EXIT_OK
+    resolved = resolve_one(manifest, module.repo, module.id)
+    validate_instance(module, args.instance)
+    content = render_page(manifest, resolved, args.instance)
+    if args.json:
+        print(json.dumps({"content": content}, indent=2))
+    else:
+        print(content, end="" if content.endswith("\n") else "\n")
+    return EXIT_OK
+
+
+def command_check(args: argparse.Namespace, manifest: Manifest) -> int:
+    reports: list[dict[str, Any]] = []
+    installed, header_errors = scan_installed(args.flake)
+    reports.extend(header_errors)
+    installed_names = installed_by_name(installed)
+    for page in installed:
+        repository = manifest.repositories.get(page.repo)
+        if repository is None:
+            reports.append(
+                {
+                    "severity": "error",
+                    "code": "orphaned-page",
+                    "path": str(page.path),
+                    "message": f"source repository is not registered: {page.repo}",
+                    "command": f"server-modules remove {page.repo}:{page.module_id} --force",
+                }
+            )
+            continue
+        if page.input != repository.input:
+            reports.append(
+                {
+                    "severity": "error",
+                    "code": "orphaned-page",
+                    "path": str(page.path),
+                    "message": f"page input {page.input} does not match repository input {repository.input}",
+                    "command": f"server-modules remove {page.repo}:{page.module_id} --force",
+                }
+            )
+        if not repository.enabled:
+            reports.append(
+                {
+                    "severity": "warning",
+                    "code": "disabled-source",
+                    "path": str(page.path),
+                    "message": f"source repository is disabled: {page.repo}",
+                }
+            )
+        try:
+            module = manifest.module(page.repo, page.module_id)
+        except CliError:
+            reports.append(
+                {
+                    "severity": "error",
+                    "code": "orphaned-page",
+                    "path": str(page.path),
+                    "message": f"module is not in the catalogue: {page.repo}:{page.module_id}",
+                    "command": f"server-modules remove {page.repo}:{page.module_id} --force",
+                }
+            )
+            continue
+        if page.backend_version != module.backend_version:
+            reports.append(
+                {
+                    "severity": "error",
+                    "code": "backend-drift",
+                    "path": str(page.path),
+                    "message": f"page backend version {page.backend_version} does not match {module.backend_version}",
+                    "command": f"server-modules reinstall {page.repo}:{page.module_id}",
+                }
+            )
+        try:
+            resolved = resolve_one(manifest, page.repo, page.module_id)
+            if page.name != resolved.resolved_id and not page.name.startswith(f"{resolved.resolved_id}_"):
+                reports.append(
+                    {
+                        "severity": "warning",
+                        "code": "policy-drift",
+                        "path": str(page.path),
+                        "message": f"page source is no longer the resolved provider: {resolved.resolved_id}",
+                    }
+                )
+        except CliError as error:
+            reports.append(
+                {
+                    "severity": "warning",
+                    "code": "policy-drift",
+                    "path": str(page.path),
+                    "message": str(error.message),
+                }
+            )
+        try:
+            for repo, module_id in dependency_targets(manifest, module):
+                dependency = resolve_one(manifest, repo, module_id)
+                expected = dependency.full_name(None)
+                if expected not in installed_names:
+                    reports.append(
+                        {
+                            "severity": "error",
+                            "code": "missing-dependency",
+                            "path": str(page.path),
+                            "message": f"missing dependency page: {expected}",
+                            "command": f"server-modules install {repo}:{module_id} --yes",
+                        }
+                    )
+        except CliError as error:
+            reports.append(
+                {
+                    "severity": "error",
+                    "code": "missing-dependency",
+                    "path": str(page.path),
+                    "message": str(error.message),
+                }
+            )
+        for repo_name in module.requires_repositories:
+            required = manifest.repositories.get(repo_name)
+            if required is None or not required.locked_url or not required.rev:
+                reports.append(
+                    {
+                        "severity": "error",
+                        "code": "missing-repository",
+                        "path": str(page.path),
+                        "message": f"required repository is missing or unlocked: {repo_name}",
+                    }
+                )
+    try:
+        resolve_policy(manifest, enabled_only=True)
+    except CliError as error:
+        reports.append(
+            {
+                "severity": "error",
+                "code": "resolution",
+                "path": str(manifest.path),
+                "message": str(error.message),
+            }
+        )
+    errors = [report for report in reports if report["severity"] == "error"]
+    if args.json:
+        print(json.dumps({"reports": reports, "errors": len(errors)}, indent=2))
+    else:
+        for report in reports:
+            print(f"{report['severity']}: {report['code']}: {report['message']}")
+            if report.get("command"):
+                print(f"  {report['command']}")
+        print(f"{len(errors)} error(s), {len(reports) - len(errors)} warning(s)")
+    return 1 if errors else EXIT_OK
+
+
+PAGE_TEMPLATE = """\
+# @server-module repo=@repo@ input=@input@ id=@id@ rev=@rev@ backendVersion=@backendVersion@
+
+{ inputs, ... }:
+{
+  flake.modules.nixos.@moduleName@ = {
+    imports = [
+      (inputs.@input@.lib.@factory@ {
+        name = "@name@";
+        optionPath = "@optionRoot@";
+        instance = @instance@;
+      })
+    ];
+
+    config = {
+      # @option widget = "switch"; label = "Enable @name@"; group = "Service";
+      ojuny.@optionPath@.enable = false;
+    };
+  };
+}
+"""
+
+FACTORY_TEMPLATE = """\
+{ instance ? null, name ? null, optionPath ? null }:
+{ config, lib, ... }:
+let
+  resolvedOptionPath = if optionPath != null then optionPath else "@optionPath@";
+  serviceName =
+    if name != null then name
+    else if instance != null then "@id@_${instance}"
+    else "@id@";
+  optionSegments = lib.splitString "." resolvedOptionPath;
+  fullSegments = if instance != null then optionSegments ++ [ instance ] else optionSegments;
+  cfg = lib.attrByPath fullSegments { enable = false; } config.ojuny;
+in
+{
+  options = lib.setAttrByPath ([ "ojuny" ] ++ fullSegments) {
+    enable = lib.mkEnableOption "@description@";
+  };
+
+  config = lib.mkIf cfg.enable {
+    ojuny.services.${serviceName} = {
+      enable = true;
+      displayName = "@name@";
+      description = "@description@";
+      port = 0;
+      protocol = "http";
+      hostName = lib.replaceStrings [ "_" ] [ "-" ] serviceName;
+      expose = "proxy";
+      dashboard.category = "Services";
+    };
+  };
+}
+"""
+
+
+def camel_case(value: str) -> str:
+    return "".join(part.title() for part in re.split(r"[-_]+", value) if part)
+
+
+def display_name(value: str) -> str:
+    return " ".join(part.capitalize() for part in re.split(r"[-_]+", value) if part)
+
+
+def default_option_path(value: str) -> str:
+    path = re.sub(r"-+", "_", value)
+    if not OPTION_RE.match(path):
+        raise CliError(EXIT_USAGE, f"cannot derive an option path from {value}")
+    return path
+
+
+def fill_template(template: str, values: dict[str, str]) -> str:
+    for key, value in values.items():
+        template = template.replace(key, value)
+    return template
+
+
+def command_new(args: argparse.Namespace) -> int:
+    module_id = args.id
+    if not MODULE_RE.match(module_id):
+        raise CliError(EXIT_USAGE, f"invalid module id: {module_id}")
+    target = Path(args.target_repo).expanduser().resolve()
+    if not (target / "flake.nix").is_file():
+        raise CliError(EXIT_VALIDATION, f"target is not a module repository: {target}")
+    generator = target / "scripts" / "gen-catalogue.py"
+    if not generator.is_file():
+        raise CliError(EXIT_VALIDATION, f"target has no catalogue generator: {generator}")
+    module_dir = target / "modules" / module_id
+    if module_dir.exists():
+        raise CliError(EXIT_CONFLICT, f"module directory already exists: {module_dir}")
+    option_path = default_option_path(module_id)
+    factory = f"mk{camel_case(module_id)}"
+    name = display_name(module_id)
+    description = f"{name} service."
+    if args.kind == "meta":
+        metadata: dict[str, Any] = {
+            "schemaVersion": 1,
+            "id": module_id,
+            "name": name,
+            "description": description,
+            "version": 1,
+            "backendVersion": 1,
+            "kind": "meta",
+            "members": [],
+            "dependencies": [],
+            "requiresRepositories": [],
+        }
+        readme = f"""# {name}
+
+{description}
+
+## Members
+
+Add module IDs or `<repo>:<id>` entries to `members` in `metadata.json`.
+
+## Required repositories
+
+List every repository whose factory the members import in
+`requiresRepositories`.
+
+## Dependencies
+
+List member service dependencies in `dependencies`.
+
+## Limits
+
+Document what the bundle does not cover.
+"""
+        module_dir.mkdir(parents=True)
+        (module_dir / "metadata.json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
+        (module_dir / "README.md").write_text(readme, encoding="utf-8")
+        result = subprocess.run(
+            [sys.executable, str(generator)],
+            cwd=target,
+            text=True,
+            capture_output=True,
+            check=False,
+        )
+        if result.returncode != 0:
+            raise CliError(EXIT_VALIDATION, result.stderr.strip() or "catalogue generation failed")
+        print(f"created {module_dir.relative_to(target)} and updated CATALOGUE.md")
+        return EXIT_OK
+
+    factory_file = target / "factories" / f"{module_id}.nix"
+    if factory_file.exists():
+        raise CliError(EXIT_CONFLICT, f"factory already exists: {factory_file}")
+    reusable = args.kind == "reusable"
+    metadata = {
+        "schemaVersion": 1,
+        "id": module_id,
+        "name": name,
+        "description": description,
+        "version": 1,
+        "backendVersion": 1,
+        "kind": "reusable" if reusable else "service",
+        "factory": factory,
+        "optionPath": option_path,
+        "page": f"modules/{module_id}/page.nix",
+        "dependencies": [],
+        "requiresRepositories": [],
+        "reusable": reusable,
+        "defaultInstance": "default" if reusable else None,
+    }
+    readme = f"""# {name}
+
+{description}
+
+## Required repositories
+
+List every repository whose factory this module imports in
+`requiresRepositories`.
+
+## Dependencies
+
+List service dependencies in `dependencies`.
+
+## Install
+
+```console
+server-modules install <repo>:{module_id}{" --instance <name>" if reusable else ""}
+```
+
+Enable the service on its page and rebuild.
+
+## Data paths
+
+Document the state directory and the backup decision.
+
+## Limits
+
+Document what the module does not cover.
+"""
+    values = {
+        "@id@": module_id,
+        "@optionPath@": option_path,
+        "@name@": name,
+        "@description@": description,
+    }
+    module_dir.mkdir(parents=True)
+    factory_file.parent.mkdir(parents=True, exist_ok=True)
+    (module_dir / "metadata.json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
+    (module_dir / "README.md").write_text(readme, encoding="utf-8")
+    (module_dir / "page.nix").write_text(PAGE_TEMPLATE, encoding="utf-8")
+    factory_file.write_text(fill_template(FACTORY_TEMPLATE, values), encoding="utf-8")
+    result = subprocess.run(
+        [sys.executable, str(generator)],
+        cwd=target,
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    if result.returncode != 0:
+        raise CliError(EXIT_VALIDATION, result.stderr.strip() or "catalogue generation failed")
+    print(f"created {module_dir.relative_to(target)}, {factory_file.relative_to(target)} and updated CATALOGUE.md")
+    return EXIT_OK
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="server-modules")
+    parser.add_argument("--version", action="version", version=f"server-modules {VERSION}")
+    parser.add_argument("--flake", default=None)
+    parser.add_argument("--manifest", default=None)
+    parser.add_argument("--json", action="store_true")
+    parser.add_argument("--yes", action="store_true")
+    subparsers = parser.add_subparsers(dest="command", required=True)
+
+    list_parser = subparsers.add_parser("list")
+    list_parser.add_argument("--repo", default=None)
+    list_parser.set_defaults(handler=command_list)
+
+    show_parser = subparsers.add_parser("show")
+    show_parser.add_argument("ref")
+    show_parser.set_defaults(handler=command_show)
+
+    render_parser = subparsers.add_parser("render")
+    render_parser.add_argument("ref")
+    render_parser.add_argument("--instance", default=None)
+    render_parser.set_defaults(handler=command_render)
+
+    install_parser = subparsers.add_parser("install")
+    install_parser.add_argument("ref")
+    install_parser.add_argument("--instance", default=None)
+    install_parser.add_argument("--reinstall", action="store_true")
+    install_parser.set_defaults(handler=command_install)
+
+    ensure_parser = subparsers.add_parser("ensure")
+    ensure_parser.add_argument("ref")
+    ensure_parser.set_defaults(handler=command_ensure)
+
+    reinstall_parser = subparsers.add_parser("reinstall")
+    reinstall_parser.add_argument("ref")
+    reinstall_parser.add_argument("--instance", default=None)
+    reinstall_parser.set_defaults(handler=command_reinstall)
+
+    remove_parser = subparsers.add_parser("remove")
+    remove_parser.add_argument("ref")
+    remove_parser.add_argument("--instance", default=None)
+    remove_parser.add_argument("--force", action="store_true")
+    remove_parser.set_defaults(handler=command_remove)
+
+    check_parser = subparsers.add_parser("check")
+    check_parser.set_defaults(handler=command_check)
+
+    new_parser = subparsers.add_parser("new")
+    new_parser.add_argument("kind", choices=["service", "reusable", "meta"])
+    new_parser.add_argument("id")
+    new_parser.add_argument("--repo", required=True, dest="target_repo")
+    new_parser.set_defaults(handler=command_new)
+    return parser
+
+
+def resolve_flake(args: argparse.Namespace) -> Path:
+    candidates = [
+        args.flake,
+        os.environ.get("OJUNY_FLAKE"),
+        os.environ.get("OJUNY_REPO_PATH"),
+        "/etc/ojuny/flake-path",
+        os.getcwd(),
+    ]
+    for candidate in candidates:
+        if candidate:
+            path = Path(candidate).expanduser()
+            if path.is_file() and path.name == "flake-path":
+                path = Path(path.read_text(encoding="utf-8").strip()).expanduser()
+            if (path / "flake.nix").is_file():
+                args.flake = path.resolve()
+                return args.flake
+    raise CliError(EXIT_USAGE, "no flake root found; pass --flake or set OJUNY_FLAKE")
+
+
+def resolve_manifest(args: argparse.Namespace) -> Path:
+    if args.manifest:
+        return Path(args.manifest).expanduser()
+    return Path("/etc/ojuny/server-modules/inputs.json")
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    try:
+        if os.geteuid() == 0:
+            raise CliError(EXIT_USAGE, "run server-modules as the user who owns the flake, not as root")
+        if args.command == "new":
+            return command_new(args)
+        args.flake = resolve_flake(args)
+        manifest = Manifest.load(resolve_manifest(args))
+        return args.handler(args, manifest)
+    except CliError as error:
+        print(f"error: {error.message}", file=sys.stderr)
+        return error.code
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

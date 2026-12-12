@@ -186,6 +186,63 @@ class CliTest(unittest.TestCase):
         result = self.cli("render", "tests_repo:databases", check=False)
         self.assertEqual(result.returncode, 6)
 
+    def test_check_missing_dependency_and_drift(self) -> None:
+        self.cli("--yes", "install", "tests_repo:nextcloud")
+        self.installed("databases").unlink()
+        missing = self.cli("check", check=False)
+        self.assertNotEqual(missing.returncode, 0)
+        self.assertIn("missing-dependency", missing.stdout)
+        payload = json.loads(self.manifest.read_text(encoding="utf-8"))
+        for entry in payload["modules"]:
+            if entry["id"] == "nextcloud":
+                entry["backendVersion"] = 2
+        self.manifest.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+        drift = self.cli("check", check=False)
+        self.assertNotEqual(drift.returncode, 0)
+        self.assertIn("backend-drift", drift.stdout)
+
+    def test_remove_refuses_enabled_page(self) -> None:
+        self.cli("--yes", "install", "tests_repo:databases")
+        page = self.installed("databases")
+        page.write_text(page.read_text().replace("enable = false;", "enable = true;"), encoding="utf-8")
+        result = self.cli("--yes", "remove", "tests_repo:databases", check=False)
+        self.assertEqual(result.returncode, 4)
+
+    def test_equal_priority_conflict(self) -> None:
+        other_repo = {
+            "name": "other_repo",
+            "input": "ojuny-server-modules",
+            "declaredUrl": "github:tests/other",
+            "lockedUrl": "github:tests/other",
+            "rev": "def456",
+            "path": str(ROOT),
+            "enabled": True,
+            "prio": 0,
+        }
+        other_module = module("databases", option_path="databases")
+        other_module["repo"] = "other_repo"
+        other_module["requiresRepositories"] = ["other_repo"]
+        self.write_manifest(
+            repositories=[
+                {
+                    "name": "tests_repo",
+                    "input": "ojuny-server-modules",
+                    "declaredUrl": "github:tests/repo",
+                    "lockedUrl": "github:tests/repo",
+                    "rev": "abc123",
+                    "path": str(ROOT),
+                    "enabled": True,
+                    "prio": 0,
+                },
+                other_repo,
+            ],
+            modules=[module("databases"), other_module],
+            policy="priority",
+        )
+        result = self.cli("list", check=False)
+        self.assertEqual(result.returncode, 4)
+        self.assertIn("equal priority", result.stderr)
+
     def test_new_module(self) -> None:
         module_repo = Path(self.temp.name) / "module-repo"
         (module_repo / "scripts").mkdir(parents=True)

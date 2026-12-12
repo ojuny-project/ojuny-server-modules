@@ -18,7 +18,7 @@ SCHEMA_VERSION = 1
 KINDS = ("service", "reusable", "meta")
 OPTION_PATH = re.compile(r"^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$")
 MODULE_ID = re.compile(r"^[a-z][a-z0-9-]*$")
-REFERENCE = re.compile(r"^([a-z][a-z0-9_]*:)?[a-z][a-z0-9-]*$")
+REFERENCE = re.compile(r"^([a-z][a-z0-9_-]*:)?[a-z][a-z0-9-]*$")
 
 COMMON_FIELDS = (
     "schemaVersion",

@@ -2,14 +2,14 @@
   lib,
 }:
 rec {
-  repositoryName = "[a-z][a-z0-9_]*";
+  repositoryName = "[a-z][a-z0-9_-]*";
   moduleId = "[a-z][a-z0-9-]*";
   optionPath = "[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*";
   optionPathSegment = "[a-z][a-z0-9_]*";
-  instanceName = repositoryName;
+  instanceName = "[a-z][a-z0-9_]*";
   factoryName = "[A-Za-z_][A-Za-z0-9_']*";
-  reference = "([a-z][a-z0-9_]*:)?[a-z][a-z0-9-]*";
-  referenceWithRepository = "([a-z][a-z0-9_]*):([a-z][a-z0-9-]*)";
+  reference = "([a-z][a-z0-9_-]*:)?[a-z][a-z0-9-]*";
+  referenceWithRepository = "([a-z][a-z0-9_-]*):([a-z][a-z0-9-]*)";
 
   matches = pattern: value: builtins.isString value && builtins.match pattern value != null;
 

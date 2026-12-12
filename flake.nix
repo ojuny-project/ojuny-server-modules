@@ -38,7 +38,7 @@
             modules = repositoryMetadata.modules;
           };
 
-          flakeModules.server-modules-engine = ./engine/server-modules.nix;
+          flakeModules.serverModulesEngine = ./engine/server-modules.nix;
         };
       }
     );

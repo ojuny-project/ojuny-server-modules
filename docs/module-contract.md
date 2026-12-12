@@ -60,7 +60,7 @@ lib.<factory> = import ./factories/<id>.nix;
 | Value | Grammar or value |
 | --- | --- |
 | Option path | `ojuny.servermodules` |
-| Repository name | `[a-z][a-z0-9_]*` |
+| Repository name | `[a-z][a-z0-9_-]*` |
 | Module ID | `[a-z][a-z0-9-]*` |
 | Option path | `[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*` |
 | Instance name | `[a-z][a-z0-9_]*` |
@@ -78,7 +78,7 @@ A module ID may contain a hyphen. An option path segment may not.
 
 `mkRepository` rejects:
 
-- a repository name that does not match `[a-z][a-z0-9_]*`;
+- a repository name that does not match `[a-z][a-z0-9_-]*`;
 - an empty URL;
 - an `apiVersion` other than `1`;
 - a `baseContractVersion` other than `1`;
@@ -91,7 +91,7 @@ A module ID may contain a hyphen. An option path segment may not.
 - a meta-module without members;
 - a dependency or member that is not a bare local ID or `<repo>:<id>`;
 - a local dependency or member that does not resolve in the repository;
-- a required repository name that does not match `[a-z][a-z0-9_]*`;
+- a required repository name that does not match `[a-z][a-z0-9_-]*`;
 - an unsupported `reusable` or `defaultInstance` value;
 - an unknown metadata field;
 - a duplicate declared repository name across a repository set.
@@ -209,9 +209,11 @@ Rules:
   instance. Under prefix mode the CLI passes `<repo>_<id>` or
   `<repo>_<id>_<instance>`.
 - `optionPath` defaults to the metadata option path. Under prefix mode the CLI
-  passes the prefixed root, for example `acme_media.movies`. The factory
-  declares its option root from this value and its nested attributes
-  explicitly. It never splits a dotted string into an attribute path.
+  passes the prefixed root, for example `acme_media.movies`. A repository name
+  may contain hyphens; the option-path prefix replaces them with underscores.
+  The factory declares its option root from this value and its nested
+  attributes explicitly. It never splits a dotted string into an attribute
+  path.
 - The option namespace is `ojuny.<optionPath>` for a service and
   `ojuny.<optionPath>.<instance>` for a reusable instance. The instance segment
   is the only dynamic option path segment that a reusable factory needs.

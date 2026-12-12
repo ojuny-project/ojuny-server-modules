@@ -35,7 +35,8 @@ repository foundation.
   `@instance@`.
 - Factory signature: `{ instance ? null, name ? null, optionPath ? null }`.
 - Option path grammar: `[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*`.
-- Repository name grammar: `[a-z][a-z0-9_]*`.
+- Repository name grammar: `[a-z][a-z0-9_-]*`.
+- Option-path prefix normalization: repository hyphens become underscores.
 - Instance name grammar: `[a-z][a-z0-9_]*`.
 - Module ID grammar: `[a-z][a-z0-9-]*`.
 - Meta-module member syntax: local ID or `<repo>:<id>`.

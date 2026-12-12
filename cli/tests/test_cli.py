@@ -164,6 +164,10 @@ class CliTest(unittest.TestCase):
         self.assertFalse(self.installed("databases").is_file())
 
     def test_reusable_instances(self) -> None:
+        rendered = json.loads(
+            self.cli("--json", "render", "tests_repo:nginx", "--instance", "proxy1").stdout
+        )
+        self.assertIn("# instance=proxy1", rendered["content"])
         self.cli("--yes", "install", "tests_repo:nginx", "--instance", "proxy1")
         self.cli("--yes", "install", "tests_repo:nginx", "--instance", "proxy2")
         self.assertIn("ojuny.nginx.proxy1.enable", self.installed("nginx_proxy1").read_text())

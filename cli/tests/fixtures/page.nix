@@ -1,4 +1,5 @@
 # @server-module repo=@repo@ input=@input@ id=@id@ rev=@rev@ backendVersion=@backendVersion@
+# instance=@instanceName@
 
 { inputs, ... }:
 {

@@ -156,10 +156,12 @@ class CliTest(unittest.TestCase):
         self.assertTrue(self.installed("databases").is_file())
         self.assertTrue(self.installed("nextcloud").is_file())
         self.cli("check")
+        blocked = self.cli("--yes", "remove", "tests_repo:databases", check=False)
+        self.assertEqual(blocked.returncode, 4)
         self.cli("--yes", "remove", "tests_repo:nextcloud")
         self.assertFalse(self.installed("nextcloud").is_file())
-        blocked = self.cli("--yes", "remove", "tests_repo:databases", check=False)
-        self.assertEqual(blocked.returncode, 0)
+        self.cli("--yes", "remove", "tests_repo:databases")
+        self.assertFalse(self.installed("databases").is_file())
 
     def test_reusable_instances(self) -> None:
         self.cli("--yes", "install", "tests_repo:nginx", "--instance", "proxy1")

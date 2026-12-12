@@ -179,6 +179,35 @@ class CliTest(unittest.TestCase):
         refused_remove = self.cli("remove", "tests_repo:media", check=False)
         self.assertNotEqual(refused_remove.returncode, 0)
 
+    def test_global_options_after_subcommand(self) -> None:
+        listed = run(
+            "list",
+            "--json",
+            "--manifest",
+            str(self.manifest),
+            cwd=self.flake,
+        )
+        payload = json.loads(listed.stdout)
+        self.assertIn("modules", payload)
+        rendered = run(
+            "render",
+            "tests_repo:databases",
+            "--json",
+            "--manifest",
+            str(self.manifest),
+            cwd=self.flake,
+        )
+        self.assertIn("ojuny.databases.enable", json.loads(rendered.stdout)["content"])
+        run(
+            "install",
+            "tests_repo:databases",
+            "--yes",
+            "--manifest",
+            str(self.manifest),
+            cwd=self.flake,
+        )
+        self.assertTrue(self.installed("databases").is_file())
+
     def test_rejects_page_outside_repository(self) -> None:
         outside = Path(self.temp.name) / "outside.nix"
         outside.write_text("# outside\n", encoding="utf-8")

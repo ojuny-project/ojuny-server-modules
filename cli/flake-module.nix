@@ -21,5 +21,22 @@
         type = "app";
         program = "${serverModules}/bin/server-modules";
       };
+
+      checks.cli =
+        pkgs.runCommand "check-server-modules-cli"
+          {
+            nativeBuildInputs = [
+              pkgs.coreutils
+              pkgs.git
+              pkgs.python3
+            ];
+          }
+          ''
+            cp -r ${./.} work
+            chmod -R u+w work
+            cd work
+            python3 tests/test_cli.py
+            touch $out
+          '';
     };
 }

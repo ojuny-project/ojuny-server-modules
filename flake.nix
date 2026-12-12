@@ -23,6 +23,7 @@
         imports = [
           ./engine/server-modules.nix
           ./checks/flake-module.nix
+          ./cli/flake-module.nix
         ];
 
         flake = {

@@ -52,6 +52,10 @@ lib.mkRepository = {
 lib.<factory> = import ./factories/<id>.nix;
 ```
 
+The repository flake reads each module's metadata and exposes its factory under
+the metadata `factory` name. The source file stays `factories/<id>.nix`, so a
+hyphenated ID never becomes a Nix attribute name.
+
 `serverModulesEngine` discovers an input when it exposes
 `serverModules.repository`. An input without that path is ignored.
 

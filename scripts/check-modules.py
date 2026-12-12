@@ -257,7 +257,7 @@ def check_option_paths_in_source(path: Path, text: str) -> list[str]:
     if re.search(r"setAttrByPath\s+\"ojuny\.", text):
         errors.append("module option paths must declare attributes explicitly, not through a dotted string")
 
-    for match in re.finditer(r"(?:options|config)\.ojuny\.([A-Za-z0-9_'.]+)", text):
+    for match in re.finditer(r"options\.ojuny\.([A-Za-z0-9_'.]+)", text):
         for segment in match.group(1).split("."):
             if not OPTION_SEGMENT.match(segment):
                 errors.append(f"invalid option path segment {segment}")

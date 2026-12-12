@@ -20,6 +20,7 @@
       apps.server-modules = {
         type = "app";
         program = "${serverModules}/bin/server-modules";
+        meta.description = "Manage server module pages from a locked manifest";
       };
 
       checks.cli =

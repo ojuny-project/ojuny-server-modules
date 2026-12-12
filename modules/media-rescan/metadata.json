@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "media-rescan",
+  "name": "Media rescan",
+  "description": "Periodic re-search of monitored media that is missing on disk.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mediaRescan",
+  "optionPath": "media.rescan",
+  "page": "modules/media-rescan/page.nix",
+  "dependencies": ["media-stack", "media-movies", "media-shows", "media-music"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null
+}

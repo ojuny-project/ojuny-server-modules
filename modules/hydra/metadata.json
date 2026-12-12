@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "hydra",
+  "name": "Hydra",
+  "description": "Hydra build server with declarative jobsets.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "hydra",
+  "optionPath": "hydra",
+  "page": "modules/hydra/page.nix",
+  "dependencies": [],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null
+}

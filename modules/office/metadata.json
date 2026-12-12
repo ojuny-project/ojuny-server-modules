@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "office",
+  "name": "Office",
+  "description": "Collabora Online document editing for Nextcloud.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "office",
+  "optionPath": "office",
+  "page": "modules/office/page.nix",
+  "dependencies": ["nextcloud"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null
+}

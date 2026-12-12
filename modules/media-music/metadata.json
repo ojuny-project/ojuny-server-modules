@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "media-music",
+  "name": "Media music",
+  "description": "Lidarr music management for the media stack.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mediaMusic",
+  "optionPath": "media.music",
+  "page": "modules/media-music/page.nix",
+  "dependencies": ["media-stack"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null
+}

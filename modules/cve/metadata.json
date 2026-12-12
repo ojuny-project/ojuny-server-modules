@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "cve",
+  "name": "CVE scanner",
+  "description": "Vulnerability scans of registered flakes with a web panel.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "cve",
+  "optionPath": "cve",
+  "page": "modules/cve/page.nix",
+  "dependencies": [],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null
+}

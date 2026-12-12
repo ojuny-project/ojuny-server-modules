@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "media-jellyfin",
+  "name": "Media Jellyfin",
+  "description": "Jellyfin media server and the Seerr request manager.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mediaJellyfin",
+  "optionPath": "media.jellyfin",
+  "page": "modules/media-jellyfin/page.nix",
+  "dependencies": ["media-stack", "media-movies", "media-shows"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null
+}

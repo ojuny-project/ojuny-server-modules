@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "monitoring",
+  "name": "Monitoring",
+  "description": "Glances, Prometheus and Grafana monitoring stack.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "monitoring",
+  "optionPath": "monitoring",
+  "page": "modules/monitoring/page.nix",
+  "dependencies": [],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null
+}

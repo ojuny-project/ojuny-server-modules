@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "nextcloud",
+  "name": "Nextcloud",
+  "description": "Cloud storage, calendar, contacts and document service.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "nextcloud",
+  "optionPath": "nextcloud",
+  "page": "modules/nextcloud/page.nix",
+  "dependencies": ["databases"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null
+}

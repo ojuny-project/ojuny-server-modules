@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "<id>",
+  "name": "<name>",
+  "description": "<description>",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "reusable",
+  "factory": "<factory>",
+  "optionPath": "<optionPath>",
+  "page": "modules/<id>/page.nix",
+  "dependencies": [],
+  "requiresRepositories": ["<repo>"],
+  "reusable": true,
+  "defaultInstance": "proxy1"
+}

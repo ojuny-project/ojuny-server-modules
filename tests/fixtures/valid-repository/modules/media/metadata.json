@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "media",
+  "name": "Media",
+  "description": "Fixture meta-module for the repository contract checks.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "meta",
+  "members": ["example"],
+  "dependencies": [],
+  "requiresRepositories": ["fixture"]
+}

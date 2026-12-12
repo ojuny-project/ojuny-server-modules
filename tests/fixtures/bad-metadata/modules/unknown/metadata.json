@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "unknown",
+  "name": "Unknown",
+  "description": "A module with an unknown field.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "meta",
+  "members": ["example"],
+  "dependencies": [],
+  "requiresRepositories": ["fixture"],
+  "colour": "blue"
+}

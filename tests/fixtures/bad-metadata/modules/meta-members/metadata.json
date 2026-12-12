@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "meta-members",
+  "name": "Meta members",
+  "description": "A meta-module without members.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "meta",
+  "members": [],
+  "dependencies": [],
+  "requiresRepositories": ["fixture"]
+}

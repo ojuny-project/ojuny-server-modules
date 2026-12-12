@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "reusable",
+  "name": "Reusable",
+  "description": "A service module marked reusable.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkReusable",
+  "optionPath": "reusable",
+  "page": "modules/reusable/page.nix",
+  "dependencies": [],
+  "requiresRepositories": ["fixture"],
+  "reusable": true,
+  "defaultInstance": null
+}

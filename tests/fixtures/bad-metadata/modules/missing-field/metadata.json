@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "missing-field",
+  "description": "A module without a name field.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkMissingField",
+  "optionPath": "missing-field",
+  "page": "modules/missing-field/page.nix",
+  "dependencies": [],
+  "requiresRepositories": ["fixture"],
+  "reusable": false,
+  "defaultInstance": null
+}

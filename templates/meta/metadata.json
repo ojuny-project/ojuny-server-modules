@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "<id>",
+  "name": "<name>",
+  "description": "<description>",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "meta",
+  "members": [
+    "<member>"
+  ],
+  "dependencies": [],
+  "requiresRepositories": ["<repo>"]
+}

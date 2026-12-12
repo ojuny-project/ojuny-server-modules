@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "type",
+  "name": "Type",
+  "description": "A module with a version of the wrong type.",
+  "version": "1",
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkType",
+  "optionPath": "type",
+  "page": "modules/type/page.nix",
+  "dependencies": [],
+  "requiresRepositories": ["fixture"],
+  "reusable": false,
+  "defaultInstance": null
+}

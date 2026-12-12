@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "dependent",
+  "name": "Dependent",
+  "description": "A module with a dependency that does not resolve.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkDependent",
+  "optionPath": "dependent",
+  "page": "modules/dependent/page.nix",
+  "dependencies": ["absent"],
+  "requiresRepositories": ["fixture"],
+  "reusable": false,
+  "defaultInstance": null
+}

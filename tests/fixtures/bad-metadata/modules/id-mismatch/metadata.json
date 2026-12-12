@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "other",
+  "name": "Other",
+  "description": "A module whose id does not match its directory.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "meta",
+  "members": ["example"],
+  "dependencies": [],
+  "requiresRepositories": ["fixture"]
+}

@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "kind",
+  "name": "Kind",
+  "description": "A module with an invalid kind.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "plugin",
+  "dependencies": [],
+  "requiresRepositories": ["fixture"]
+}

@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "intruder",
+  "name": "Intruder",
+  "description": "Page that does not belong to this module directory.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkExample",
+  "optionPath": "example",
+  "page": "modules/example/page.nix",
+  "dependencies": [],
+  "requiresRepositories": ["fixture"],
+  "reusable": false,
+  "defaultInstance": null
+}

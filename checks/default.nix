@@ -236,7 +236,7 @@ let
       moduleId:
       let
         module = repositoryModules.${moduleId};
-        factory = (factoriesLibrary { inherit root; }).${moduleId} or null;
+        factory = (factoriesLibrary { inherit root; }).${module.factory} or null;
       in
       if module.kind == "meta" then
         true

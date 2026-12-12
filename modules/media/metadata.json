@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "media",
+  "name": "Media stack bundle",
+  "description": "Bundle of every individual media service page.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "meta",
+  "members": [
+    "media-downloads",
+    "media-stack",
+    "media-movies",
+    "media-shows",
+    "media-music",
+    "media-jellyfin",
+    "media-rescan"
+  ],
+  "dependencies": [],
+  "requiresRepositories": ["ojuny-server-modules"]
+}

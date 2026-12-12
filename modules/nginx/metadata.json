@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "nginx",
+  "name": "Nginx",
+  "description": "Reusable local web server for static sites and upstreams.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "reusable",
+  "factory": "nginx",
+  "optionPath": "nginx",
+  "page": "modules/nginx/page.nix",
+  "dependencies": [],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": true,
+  "defaultInstance": "proxy1"
+}

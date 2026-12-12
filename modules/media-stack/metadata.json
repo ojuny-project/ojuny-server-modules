@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "media-stack",
+  "name": "Media stack",
+  "description": "Shared media paths, Prowlarr, Bazarr and stack provisioning.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mediaStack",
+  "optionPath": "media",
+  "page": "modules/media-stack/page.nix",
+  "dependencies": [],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null
+}

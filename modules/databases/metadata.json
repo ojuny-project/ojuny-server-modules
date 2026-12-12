@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "databases",
+  "name": "Databases",
+  "description": "Shared PostgreSQL and MariaDB instances for server modules.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "databases",
+  "optionPath": "databases",
+  "page": "modules/databases/page.nix",
+  "dependencies": [],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null
+}

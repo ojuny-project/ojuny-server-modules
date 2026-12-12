@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "pihole",
+  "name": "Pi-hole",
+  "description": "Internal ad-blocking DNS service for the local network.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "pihole",
+  "optionPath": "pihole",
+  "page": "modules/pihole/page.nix",
+  "dependencies": [],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null
+}

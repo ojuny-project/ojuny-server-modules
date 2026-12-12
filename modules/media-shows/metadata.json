@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "media-shows",
+  "name": "Media shows",
+  "description": "Sonarr television management for the media stack.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mediaShows",
+  "optionPath": "media.shows",
+  "page": "modules/media-shows/page.nix",
+  "dependencies": ["media-stack"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null
+}

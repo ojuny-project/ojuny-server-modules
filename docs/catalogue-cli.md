@@ -1,8 +1,10 @@
 # server-modules CLI
 
-`server-modules` reads the build-time manifest, renders module pages, installs
-them into a flake, removes them and reports drift. It does not clone module
-repositories and does not need network access.
+`server-modules` reads the build-time manifest, renders module pages into
+`modules/00-modules/`, removes them and reports drift. It does not clone module
+repositories and does not need network access. Nix files in
+`modules/00-modules/` without the `@server-module` provenance marker, such as
+`00-page.nix`, are ignored as non-module files.
 
 ## Requirements
 
@@ -106,7 +108,8 @@ Reports:
 - pages behind the locked backend version;
 - pages whose source is no longer the resolved provider;
 - missing dependency pages;
-- malformed provenance headers;
+- malformed provenance headers on files that contain the `@server-module`
+  marker; files without the marker are ignored;
 - missing required repositories;
 - dependency cycles and duplicate-resolution errors.
 

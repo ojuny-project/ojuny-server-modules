@@ -360,6 +360,45 @@ let
   };
 
   engineOptions = engine.options.ojuny.servermodules;
+
+  fixtureRepository =
+    name: url:
+    mkRepositoryLibrary.mkRepository {
+      inherit name url;
+      apiVersion = 1;
+      baseContractVersion = 1;
+      modules = validRepository.modules;
+    };
+
+  lockedUrlEngine = lib.evalModules {
+    modules = [
+      (import ../engine/server-modules.nix {
+        self = {
+          outPath = root;
+          modules.nixos = { };
+        };
+        inputs = {
+          flake-parts = {
+            outPath = fixtures + "/valid-repository";
+            serverModules.repository.fixture-parts =
+              fixtureRepository "fixture-parts" "github:hercules-ci/flake-parts";
+          };
+          nixpkgs = {
+            outPath = fixtures + "/valid-repository";
+            serverModules.repository.fixture-nixpkgs =
+              fixtureRepository "fixture-nixpkgs" "github:NixOS/nixpkgs";
+          };
+        };
+        inherit lib;
+      }).flake.nixosModules.server-modules-engine
+      optionHost
+      { ojuny.servermodules.enable = true; }
+    ];
+    specialArgs = { inherit pkgs; };
+  };
+
+  lockedUrlManifestSource =
+    lockedUrlEngine.config.environment.etc."ojuny/server-modules/inputs.json".source;
 in
 {
   metadata-schema = pass "metadata-schema" (
@@ -465,6 +504,32 @@ in
   );
 
   manifest-schema = pass "manifest-schema" manifestOk;
+
+  locked-url =
+    pkgs.runCommand "check-locked-url"
+      {
+        nativeBuildInputs = [ pkgs.python3 ];
+      }
+      ''
+        python3 - ${lockedUrlManifestSource} <<'PY'
+        import json
+        import sys
+
+        manifest = json.load(open(sys.argv[1], encoding="utf-8"))
+        repositories = {item["name"]: item for item in manifest["repositories"]}
+        expected = {
+            "fixture-parts": "github:hercules-ci/flake-parts",
+            "fixture-nixpkgs": "github:NixOS/nixpkgs",
+        }
+        for name, url in expected.items():
+            assert repositories[name]["declaredUrl"] == url, f"{name}: fixture declaredUrl mismatch"
+            locked = repositories[name]["lockedUrl"]
+            assert locked == url, f"{name}: expected {url}, got {locked}"
+            assert not locked.startswith("/nix/store/"), f"{name}: lockedUrl is a store path: {locked}"
+        PY
+        mkdir -p $out
+        echo "locked-url passed" > $out/result
+      '';
 
   engine-options = pass "engine-options" (
     engineOptions ? enable

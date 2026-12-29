@@ -14,12 +14,39 @@ let
     else
       { nodes = { }; };
 
+  flakeLockRoot = flakeLock.nodes.${flakeLock.root or "root"} or { };
+
   lockedInput =
     inputName:
     let
-      node = flakeLock.nodes.${inputName} or { };
+      mapped = flakeLockRoot.inputs.${inputName} or null;
+      nodeKey = if builtins.isString mapped then mapped else inputName;
+      node = flakeLock.nodes.${nodeKey} or { };
     in
     node.locked or { };
+
+  lockedUrlFor =
+    value: locked:
+    if locked ? url then
+      locked.url
+    else if locked ? path then
+      toString locked.path
+    else if
+      builtins.isString (locked.type or null)
+      && builtins.elem locked.type [
+        "github"
+        "gitlab"
+        "sourcehut"
+      ]
+      && builtins.isString (locked.owner or null)
+      && builtins.isString (locked.repo or null)
+    then
+      let
+        host = lib.optionalString (locked ? host) "?host=${locked.host}";
+      in
+      "${locked.type}:${locked.owner}/${locked.repo}${host}"
+    else
+      toString (value.outPath or "");
 
   discoverInput =
     inputName: value:
@@ -30,13 +57,7 @@ let
         else
           { };
       locked = lockedInput inputName;
-      lockedUrl =
-        if locked ? url then
-          locked.url
-        else if locked ? path then
-          toString locked.path
-        else
-          toString (value.outPath or "");
+      lockedUrl = lockedUrlFor value locked;
       rev = locked.rev or (if locked ? narHash then locked.narHash else "local");
       buildRepository =
         name: repository:

@@ -168,6 +168,32 @@ class CliTest(unittest.TestCase):
         self.cli("--yes", "remove", "tests_repo:databases")
         self.assertFalse(self.installed("databases").is_file())
 
+    def test_check_ignores_page_without_marker(self) -> None:
+        page = self.flake / "modules" / "00-modules" / "00-page.nix"
+        page.write_text(
+            "/* page without a module provenance marker */\n{ ... }:\n{ config = { }; }\n",
+            encoding="utf-8",
+        )
+        result = self.cli("--json", "check")
+        payload = json.loads(result.stdout)
+        self.assertEqual(payload["errors"], 0)
+        self.assertNotIn(str(page), {report["path"] for report in payload["reports"]})
+
+    def test_check_reports_marked_page_with_malformed_header(self) -> None:
+        page = self.flake / "modules" / "00-modules" / "broken-page.nix"
+        page.write_text(
+            "# @server-module repo=tests_repo input=ojuny-server-modules id=broken\n"
+            "{ ... }:\n{ config = { }; }\n",
+            encoding="utf-8",
+        )
+        result = self.cli("--json", "check", check=False)
+        self.assertEqual(result.returncode, 1)
+        payload = json.loads(result.stdout)
+        self.assertEqual(payload["errors"], 1)
+        reports = {report["code"]: report for report in payload["reports"]}
+        self.assertIn("malformed-header", reports)
+        self.assertEqual(reports["malformed-header"]["path"], str(page))
+
     def test_reusable_instances(self) -> None:
         rendered = json.loads(
             self.cli("--json", "render", "tests_repo:nginx", "--instance", "proxy1").stdout

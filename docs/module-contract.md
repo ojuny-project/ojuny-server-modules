@@ -59,6 +59,14 @@ hyphenated ID never becomes a Nix attribute name.
 `serverModulesEngine` discovers an input when it exposes
 `serverModules.repository`. An input without that path is ignored.
 
+The engine derives each repository's manifest `lockedUrl` from the locked node
+of its direct flake input, resolved through the lock file's root inputs map. It
+uses the node's `url` when present, `path` for path inputs, and formats
+`github`, `gitlab` and `sourcehut` nodes canonically as
+`<type>:<owner>/<repo>` (with `?host=<host>` when the node has a `host`), so a
+locked GitHub repository URL matches its declared URL instead of becoming a
+store path.
+
 ## Frozen values
 
 | Value | Grammar or value |
@@ -335,6 +343,12 @@ Every installed page starts with:
 `server-modules check` reads it. A page whose input or repository is missing is
 orphaned and fails evaluation. A page behind the locked `backendVersion` is
 stale and requires `reinstall`.
+
+The install directory `modules/00-modules/` may also contain Nix files that are
+not installed module pages, such as the `00-page.nix` settings page. Files
+without the `@server-module` provenance marker are ignored by the engine and
+the CLI. A file that contains the marker but fails the provenance header format
+is reported by the CLI as `malformed-header`.
 
 The CLI rejects absolute page paths, `..` segments, symlinks, writes outside
 `modules/00-modules/`, a file name that differs from the resolved service ID, and a

@@ -297,7 +297,7 @@ def git(flake: Path, *args: str) -> None:
 
 
 def scan_installed(flake: Path) -> tuple[list[Installed], list[dict[str, str]]]:
-    directory = flake / "modules" / "server"
+    directory = flake / "modules" / "00-modules"
     installed: list[Installed] = []
     errors: list[dict[str, str]] = []
     if not directory.is_dir():
@@ -450,7 +450,7 @@ def check_required_repositories(manifest: Manifest, module: Module) -> None:
 
 
 def page_path(flake: Path, resolved: Resolved, instance: str | None) -> Path:
-    return flake / "modules" / "server" / f"{resolved.full_name(instance)}.nix"
+    return flake / "modules" / "00-modules" / f"{resolved.full_name(instance)}.nix"
 
 
 def read_installed(path: Path) -> Installed | None:

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -14,9 +15,13 @@ PAGE = ROOT / "tests" / "fixtures" / "page.nix"
 
 
 def run(*args: str, cwd: Path, check: bool = True) -> subprocess.CompletedProcess[str]:
+    env = dict(os.environ)
+    env["OJUNY_FLAKE"] = str(cwd)
+    env["OJUNY_REPO_PATH"] = str(cwd)
     result = subprocess.run(
         [sys.executable, str(CLI), *args],
         cwd=cwd,
+        env=env,
         text=True,
         capture_output=True,
         check=False,
@@ -65,7 +70,7 @@ class CliTest(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.flake = Path(self.temp.name)
         (self.flake / "flake.nix").write_text("{ }\n", encoding="utf-8")
-        (self.flake / "modules" / "server").mkdir(parents=True)
+        (self.flake / "modules" / "00-modules").mkdir(parents=True)
         subprocess.run(["git", "init"], cwd=self.flake, check=True, capture_output=True)
         subprocess.run(["git", "add", "."], cwd=self.flake, check=True, capture_output=True)
         subprocess.run(
@@ -138,7 +143,7 @@ class CliTest(unittest.TestCase):
         )
 
     def installed(self, name: str) -> Path:
-        return self.flake / "modules" / "server" / f"{name}.nix"
+        return self.flake / "modules" / "00-modules" / f"{name}.nix"
 
     def test_list_and_render(self) -> None:
         listed = json.loads(self.cli("--json", "list").stdout)

@@ -69,7 +69,7 @@ hyphenated ID never becomes a Nix attribute name.
 | Option path | `[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*` |
 | Instance name | `[a-z][a-z0-9_]*` |
 | Factory signature | `{ instance ? null, name ? null, optionPath ? null }` |
-| Page target | `modules/server/<name>.nix` |
+| Page target | `modules/00-modules/<name>.nix` |
 | Installed module name | `server-<name>` |
 | Page provenance marker | `@server-module` |
 | Manifest path | `/etc/ojuny/server-modules/inputs.json` |
@@ -134,7 +134,7 @@ A description of one word is rejected. Every module needs a README.
 ## Page template
 
 `modules/<id>/page.nix` is a text template with substitution tokens. The CLI
-renders it into `modules/server/<name>.nix` and rejects a missing token.
+renders it into `modules/00-modules/<name>.nix` and rejects a missing token.
 
 | Token | Value |
 | --- | --- |
@@ -316,7 +316,7 @@ A reusable module declares `kind = "reusable"`, `reusable = true` and a
 `defaultInstance`.
 
 - The instance name matches `[a-z][a-z0-9_]*`.
-- Each instance gets its own page under `modules/server/<name>.nix`, its own
+- Each instance gets its own page under `modules/00-modules/<name>.nix`, its own
   flake module `server-<name>`, its own option namespace
   `ojuny.<optionPath>.<instance>` and its own `ojuny.services.<name>` entry.
 - The default name is `<id>_<instance>`. Under prefix mode it is
@@ -337,7 +337,7 @@ orphaned and fails evaluation. A page behind the locked `backendVersion` is
 stale and requires `reinstall`.
 
 The CLI rejects absolute page paths, `..` segments, symlinks, writes outside
-`modules/server/`, a file name that differs from the resolved service ID, and a
+`modules/00-modules/`, a file name that differs from the resolved service ID, and a
 header that names a different input or repository. It never writes to a store
 path, a flake input or a backend path. It stages additions and removals with
 `git add`.

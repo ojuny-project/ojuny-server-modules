@@ -68,24 +68,18 @@ let
 
   modules = lib.concatMap (
     repository:
-    map (
-      moduleId:
-      {
-        repo = repository.name;
-        module = repository.modules.${moduleId};
-      }
-    ) (builtins.attrNames repository.modules)
+    map (moduleId: {
+      repo = repository.name;
+      module = repository.modules.${moduleId};
+    }) (builtins.attrNames repository.modules)
   ) discovered;
 
-  installedPageDirectory = self.outPath + "/modules/server";
+  installedPageDirectory = self.outPath + "/modules/00-modules";
 
   installedPages =
     let
       entries =
-        if builtins.pathExists installedPageDirectory then
-          builtins.readDir installedPageDirectory
-        else
-          { };
+        if builtins.pathExists installedPageDirectory then builtins.readDir installedPageDirectory else { };
       files = builtins.attrNames (
         lib.filterAttrs (name: type: type == "regular" && lib.hasSuffix ".nix" name) entries
       );
@@ -101,7 +95,7 @@ let
         else
           {
             moduleName = "server-" + lib.removeSuffix ".nix" file;
-            file = "modules/server/${file}";
+            file = "modules/00-modules/${file}";
             repo = builtins.elemAt parsed 0;
             input = builtins.elemAt parsed 1;
             id = builtins.elemAt parsed 2;
@@ -113,7 +107,12 @@ let
 in
 {
   flake.nixosModules.server-modules-engine =
-    { config, lib, pkgs, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     let
       cfg = config.ojuny.servermodules;
       nixosModules = self.modules.nixos or { };
@@ -123,21 +122,18 @@ in
           enable = false;
           prio = 0;
         };
-      manifestRepositories = map (
-        repository:
-        {
-          inherit (repository)
-            name
-            input
-            url
-            lockedUrl
-            rev
-            path
-            ;
-          enabled = (repositoryConfig repository.name).enable;
-          prio = (repositoryConfig repository.name).prio;
-        }
-      ) discovered;
+      manifestRepositories = map (repository: {
+        inherit (repository)
+          name
+          input
+          url
+          lockedUrl
+          rev
+          path
+          ;
+        enabled = (repositoryConfig repository.name).enable;
+        prio = (repositoryConfig repository.name).prio;
+      }) discovered;
       manifest = manifestLibrary.mkManifest {
         apiVersion = mkRepositoryModule.supportedApiVersion;
         baseContractVersion = mkRepositoryModule.supportedBaseContractVersion;
@@ -185,13 +181,10 @@ in
             message = "server modules: duplicate repository name in ${lib.concatStringsSep ", " repositoryNames}";
           }
         ]
-        ++ map (
-          page:
-          {
-            assertion = builtins.elem page.repo repositoryNames && builtins.hasAttr page.input inputs;
-            message = "server modules: ${page.file} is orphaned because repository ${page.repo} or input ${page.input} is missing. Run: server-modules remove ${page.repo}:${page.id}";
-          }
-        ) installedPages;
+        ++ map (page: {
+          assertion = builtins.elem page.repo repositoryNames && builtins.hasAttr page.input inputs;
+          message = "server modules: ${page.file} is orphaned because repository ${page.repo} or input ${page.input} is missing. Run: server-modules remove ${page.repo}:${page.id}";
+        }) installedPages;
 
         environment.etc."ojuny/server-modules/inputs.json".source = lib.mkIf cfg.enable (
           pkgs.writeText "server-modules-inputs.json" (manifestLibrary.toJSON manifest)

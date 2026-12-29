@@ -83,6 +83,7 @@ let
       )
     ])
     && validates reusableServices
+    && validates (moduleWithServices [ (serviceEntry // { authentication = "integrated"; }) ])
     && rejectsServices "not-a-list"
     && rejectsServices [ (serviceEntry // { colour = "blue"; }) ]
     && rejectsServices [ (builtins.removeAttrs serviceEntry [ "port" ]) ]

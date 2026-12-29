@@ -166,12 +166,14 @@ registers. All fields are required and unknown fields are rejected:
 | `protocol` | string | `http`, `https`, `tcp` or `udp`. |
 | `port` | integer | Service port. Use `0` when the service has no network port. Must be at least `0`. |
 | `expose` | string | `proxy`, `direct`, `vpn-only` or `local`. |
-| `authentication` | string | `separate`, `shared` or `none`. |
+| `authentication` | string | `separate`, `integrated`, `shared` or `none`. |
 
-`authentication = "separate"` means the service has its own login or auth flow.
-`shared` means it relies on another service's login or session. `none` means it
-has no authentication. Local-only services without a web UI use `protocol =
-"tcp"`, `expose = "local"`, `hostName = null` and port `0` or their known port.
+`authentication = "integrated"` means the service uses system PAM
+authentication or the integrated Nix-backed LDAP directory. `separate` means
+the service has its own login or auth flow. `shared` means it relies on another
+service's login or session. `none` means it has no authentication. Local-only
+services without a web UI use `protocol = "tcp"`, `expose = "local"`,
+`hostName = null` and port `0` or their known port.
 
 The `{instance}` token is valid only for a reusable module. A reusable service
 entry can use it in `hostName`, for example `"{instance}"` for nginx.

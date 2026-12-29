@@ -20,7 +20,7 @@
       "protocol": "http",
       "port": 8096,
       "expose": "proxy",
-      "authentication": "separate"
+      "authentication": "integrated"
     },
     {
       "name": "Seerr",

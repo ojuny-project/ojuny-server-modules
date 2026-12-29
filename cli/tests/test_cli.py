@@ -121,7 +121,7 @@ class CliTest(unittest.TestCase):
                     "nextcloud",
                     option_path="nextcloud",
                     dependencies=["databases"],
-                    services=[service("Nextcloud", host_name="cloud", port=8085)],
+                    services=[service("Nextcloud", host_name="cloud", port=8085, authentication="integrated")],
                 ),
                 module(
                     "nginx",
@@ -195,6 +195,7 @@ class CliTest(unittest.TestCase):
         by_id = {entry["id"]: entry for entry in listed["modules"]}
         self.assertEqual(by_id["databases"]["services"], [])
         self.assertEqual(by_id["nextcloud"]["services"][0]["port"], 8085)
+        self.assertEqual(by_id["nextcloud"]["services"][0]["authentication"], "integrated")
         self.assertEqual(by_id["nginx"]["services"][0]["hostName"], "{instance}")
         self.assertEqual(by_id["media-stack"]["services"], [])
         self.assertEqual(by_id["media"]["services"], [])
@@ -217,7 +218,7 @@ class CliTest(unittest.TestCase):
                     "protocol": "http",
                     "port": 8085,
                     "expose": "proxy",
-                    "authentication": "separate",
+                    "authentication": "integrated",
                 }
             ],
         )

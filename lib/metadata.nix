@@ -35,6 +35,7 @@ let
   ];
   serviceAuthentications = [
     "separate"
+    "integrated"
     "shared"
     "none"
   ];

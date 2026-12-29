@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "netbird",
+  "name": "NetBird",
+  "description": "Overlay network control stack and optional client.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkNetbird",
+  "optionPath": "netbird",
+  "page": "modules/netbird/page.nix",
+  "dependencies": ["postgresql", "redis"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "integration": ["keycloak", "authelia"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "NetBird",
+      "hostName": "netbird",
+      "protocol": "http",
+      "port": 8090,
+      "expose": "proxy",
+      "authentication": "shared"
+    }
+  ]
+}

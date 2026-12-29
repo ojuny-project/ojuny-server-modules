@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "documents",
+  "name": "Documents",
+  "description": "Meta bundle for Paperless with conversion and text extraction helpers.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "meta",
+  "members": ["paperless", "gotenberg", "tika"],
+  "dependencies": [],
+  "integration": ["postgresql", "redis", { "anyOf": ["garage", "rustfs", "seaweedfs"] }],
+  "requiresRepositories": ["ojuny-server-modules"]
+}

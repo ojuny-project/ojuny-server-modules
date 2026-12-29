@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "tika",
+  "name": "Apache Tika",
+  "description": "Document text extraction API for document workflows.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkTika",
+  "optionPath": "tika",
+  "page": "modules/tika/page.nix",
+  "dependencies": [],
+  "integration": ["paperless", "gotenberg"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Apache Tika",
+      "hostName": null,
+      "protocol": "http",
+      "port": 9998,
+      "expose": "local",
+      "authentication": "none"
+    }
+  ]
+}

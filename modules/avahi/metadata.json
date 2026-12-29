@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "avahi",
+  "name": "Avahi",
+  "description": "Local network discovery service for printers, scanners, and devices.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkAvahi",
+  "optionPath": "avahi",
+  "page": "modules/avahi/page.nix",
+  "dependencies": [],
+  "integration": ["cups", "saned", "home-assistant", "scanservjs"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Avahi mDNS",
+      "hostName": null,
+      "protocol": "udp",
+      "port": 5353,
+      "expose": "local",
+      "authentication": "none"
+    }
+  ]
+}

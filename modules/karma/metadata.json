@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "karma",
+  "name": "Karma",
+  "description": "Alertmanager dashboard for grouping, silencing, and acknowledging alerts.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkKarma",
+  "optionPath": "karma",
+  "page": "modules/karma/page.nix",
+  "dependencies": ["alertmanager"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "integration": ["monitoring", "ntfy-sh", "gotify"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Karma",
+      "hostName": "karma",
+      "protocol": "http",
+      "port": 8086,
+      "expose": "proxy",
+      "authentication": "none"
+    }
+  ]
+}

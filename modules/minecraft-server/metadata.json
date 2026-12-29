@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "minecraft-server",
+  "name": "Minecraft server",
+  "description": "Runs a dedicated Minecraft Java server with a direct game port.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkMinecraftServer",
+  "optionPath": "minecraft_server",
+  "page": "modules/minecraft-server/page.nix",
+  "dependencies": [],
+  "integration": [],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Minecraft server",
+      "hostName": "minecraft-server",
+      "protocol": "tcp",
+      "port": 25565,
+      "expose": "direct",
+      "authentication": "separate"
+    }
+  ]
+}

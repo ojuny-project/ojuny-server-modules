@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "resilio-sync",
+  "name": "Resilio Sync",
+  "description": "Unfree proprietary file synchronization alternative to Syncthing.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkResilioSync",
+  "optionPath": "resilio_sync",
+  "page": "modules/resilio-sync/page.nix",
+  "dependencies": [],
+  "integration": ["syncthing", "seafile"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Resilio Sync",
+      "hostName": "resilio",
+      "protocol": "http",
+      "port": 9000,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

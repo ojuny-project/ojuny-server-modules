@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "homebridge",
+  "name": "Homebridge",
+  "description": "Bridges non-HomeKit smart devices into Apple HomeKit.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkHomebridge",
+  "optionPath": "homebridge",
+  "page": "modules/homebridge/page.nix",
+  "dependencies": [],
+  "integration": ["home-assistant", "mosquitto"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Homebridge",
+      "hostName": "homebridge",
+      "protocol": "http",
+      "port": 8581,
+      "expose": "direct",
+      "authentication": "separate"
+    }
+  ]
+}

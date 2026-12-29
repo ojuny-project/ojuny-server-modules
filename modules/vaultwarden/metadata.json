@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "vaultwarden",
+  "name": "Vaultwarden",
+  "description": "Lightweight Bitwarden-compatible password vault.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkVaultwarden",
+  "optionPath": "vaultwarden",
+  "page": "modules/vaultwarden/page.nix",
+  "dependencies": [],
+  "integration": ["postgresql", "passbolt", "bitwarden-official"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Vaultwarden",
+      "hostName": "vaultwarden",
+      "protocol": "http",
+      "port": 8222,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

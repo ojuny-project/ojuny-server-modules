@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "zwave-js-ui",
+  "name": "Z-Wave JS UI",
+  "description": "Z-Wave JS web UI and MQTT integration.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkZwaveJsUi",
+  "optionPath": "zwave_js_ui",
+  "page": "modules/zwave-js-ui/page.nix",
+  "dependencies": ["mosquitto"],
+  "integration": ["home-assistant"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Z-Wave JS UI",
+      "hostName": "zwave",
+      "protocol": "http",
+      "port": 8091,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "zerobyte",
+  "name": "Zerobyte",
+  "description": "Restic-based backup automation web UI.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkZerobyte",
+  "optionPath": "zerobyte",
+  "page": "modules/zerobyte/page.nix",
+  "dependencies": [],
+  "integration": ["restic-rest-server", { "anyOf": ["garage", "rustfs", "seaweedfs"] }],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Zerobyte",
+      "hostName": "zerobyte",
+      "protocol": "http",
+      "port": 4096,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

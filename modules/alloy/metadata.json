@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "alloy",
+  "name": "Grafana Alloy",
+  "description": "Grafana Alloy collector for shipping logs and metrics.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkAlloy",
+  "optionPath": "alloy",
+  "page": "modules/alloy/page.nix",
+  "dependencies": [],
+  "integration": ["loki", "monitoring"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Grafana Alloy",
+      "hostName": "alloy",
+      "protocol": "http",
+      "port": 12345,
+      "expose": "proxy",
+      "authentication": "none"
+    }
+  ]
+}

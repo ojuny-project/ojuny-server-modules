@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "stirling-pdf",
+  "name": "Stirling PDF",
+  "description": "Web PDF toolkit for merge, split, OCR and conversion.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkStirlingPdf",
+  "optionPath": "stirling_pdf",
+  "page": "modules/stirling-pdf/page.nix",
+  "dependencies": [],
+  "integration": ["paperless", "gotenberg"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Stirling PDF",
+      "hostName": "stirling-pdf",
+      "protocol": "http",
+      "port": 8083,
+      "expose": "proxy",
+      "authentication": "none"
+    }
+  ]
+}

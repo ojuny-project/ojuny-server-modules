@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "wiki-js",
+  "name": "Wiki.js",
+  "description": "Node.js wiki with admin UI and database-backed pages.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkWikiJs",
+  "optionPath": "wiki_js",
+  "page": "modules/wiki-js/page.nix",
+  "dependencies": ["postgresql"],
+  "integration": ["outline", "bookstack"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Wiki.js",
+      "hostName": "wiki",
+      "protocol": "http",
+      "port": 3006,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

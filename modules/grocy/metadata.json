@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "grocy",
+  "name": "Grocy",
+  "description": "Chores, stock, shopping and meal planning household management app.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkGrocy",
+  "optionPath": "grocy",
+  "page": "modules/grocy/page.nix",
+  "dependencies": [],
+  "integration": ["homebox", "home-assistant"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Grocy",
+      "hostName": "grocy",
+      "protocol": "http",
+      "port": 8086,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

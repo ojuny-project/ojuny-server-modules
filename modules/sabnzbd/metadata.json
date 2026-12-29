@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "sabnzbd",
+  "name": "SABnzbd",
+  "description": "Usenet download client with web UI.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkSabnzbd",
+  "optionPath": "sabnzbd",
+  "page": "modules/sabnzbd/page.nix",
+  "dependencies": [],
+  "integration": ["media-stack", "media-downloads", "readarr"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "SABnzbd",
+      "hostName": "sabnzbd",
+      "protocol": "http",
+      "port": 8082,
+      "expose": "proxy",
+      "authentication": "none"
+    }
+  ]
+}

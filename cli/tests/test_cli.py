@@ -57,7 +57,8 @@ def module(
     *,
     kind: str = "service",
     option_path: str | None = None,
-    dependencies: list[str] | None = None,
+    dependencies: list[str | dict] | None = None,
+    integration: list[str | dict] | None = None,
     members: list[str] | None = None,
     reusable: bool = False,
     default_instance: str | None = None,
@@ -72,6 +73,7 @@ def module(
         "backendVersion": 1,
         "kind": kind,
         "dependencies": dependencies or [],
+        "integration": integration or [],
         "requiresRepositories": ["tests_repo"],
         "reusable": reusable,
         "defaultInstance": default_instance,
@@ -196,6 +198,7 @@ class CliTest(unittest.TestCase):
         self.assertEqual(by_id["databases"]["services"], [])
         self.assertEqual(by_id["nextcloud"]["services"][0]["port"], 8085)
         self.assertEqual(by_id["nextcloud"]["services"][0]["authentication"], "integrated")
+        self.assertEqual(by_id["nextcloud"]["integration"], [])
         self.assertEqual(by_id["nginx"]["services"][0]["hostName"], "{instance}")
         self.assertEqual(by_id["media-stack"]["services"], [])
         self.assertEqual(by_id["media"]["services"], [])
@@ -277,6 +280,86 @@ class CliTest(unittest.TestCase):
         self.assertFalse(self.installed("nextcloud").is_file())
         self.cli("--yes", "remove", "tests_repo:databases")
         self.assertFalse(self.installed("databases").is_file())
+
+    def test_any_of_dependency_install_and_check(self) -> None:
+        self.write_manifest(
+            repositories=[
+                {
+                    "name": "tests_repo",
+                    "input": "ojuny-server-modules",
+                    "declaredUrl": "github:tests/repo",
+                    "lockedUrl": "github:tests/repo",
+                    "rev": "abc123",
+                    "path": str(ROOT),
+                    "enabled": True,
+                    "prio": 0,
+                }
+            ],
+            modules=[
+                module("databases", option_path="databases"),
+                module("garage", option_path="garage"),
+                module("rustfs", option_path="rustfs"),
+                module(
+                    "app",
+                    option_path="app",
+                    dependencies=[{"anyOf": ["garage", "rustfs"]}, "databases"],
+                    integration=[{"anyOf": ["garage", "rustfs"]}],
+                ),
+            ],
+        )
+        self.cli("--yes", "install", "tests_repo:app")
+        self.assertTrue(self.installed("garage").is_file())
+        self.assertTrue(self.installed("databases").is_file())
+        self.assertFalse(self.installed("rustfs").is_file())
+        self.cli("check")
+        shown = json.loads(self.cli("--json", "show", "tests_repo:app").stdout)
+        self.assertEqual(shown["dependencies"][0], {"anyOf": ["garage", "rustfs"]})
+        self.assertEqual(shown["integration"], [{"anyOf": ["garage", "rustfs"]}])
+        self.cli("--yes", "install", "tests_repo:rustfs")
+        self.cli("--yes", "remove", "tests_repo:garage")
+        self.assertFalse(self.installed("garage").is_file())
+        blocked = self.cli("--yes", "remove", "tests_repo:rustfs", check=False)
+        self.assertEqual(blocked.returncode, 4)
+        self.installed("rustfs").unlink()
+        missing = self.cli("check", check=False)
+        self.assertNotEqual(missing.returncode, 0)
+        self.assertIn("missing-dependency", missing.stdout)
+        self.assertIn("any of", missing.stdout)
+
+    def test_any_of_prefers_existing_provider(self) -> None:
+        self.write_manifest(
+            repositories=[
+                {
+                    "name": "tests_repo",
+                    "input": "ojuny-server-modules",
+                    "declaredUrl": "github:tests/repo",
+                    "lockedUrl": "github:tests/repo",
+                    "rev": "abc123",
+                    "path": str(ROOT),
+                    "enabled": True,
+                    "prio": 0,
+                }
+            ],
+            modules=[
+                module("garage", option_path="garage"),
+                module("rustfs", option_path="rustfs"),
+                module("app", option_path="app", dependencies=[{"anyOf": ["garage", "rustfs"]}]),
+            ],
+        )
+        self.cli("--yes", "install", "tests_repo:rustfs")
+        self.cli("--yes", "install", "tests_repo:app")
+        self.assertFalse(self.installed("garage").is_file())
+        self.assertTrue(self.installed("rustfs").is_file())
+
+    def test_rejects_invalid_any_of(self) -> None:
+        payload = json.loads(self.manifest.read_text(encoding="utf-8"))
+        for entry in payload["modules"]:
+            if entry["id"] == "nextcloud":
+                entry["dependencies"] = [{"anyOf": []}]
+        self.manifest.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+        result = self.cli("list", check=False)
+        self.assertEqual(result.returncode, 10)
+        self.assertIn("anyOf must be a non-empty list", result.stderr)
 
     def test_check_ignores_page_without_marker(self) -> None:
         page = self.flake / "modules" / "00-modules" / "00-page.nix"
@@ -482,6 +565,7 @@ class CliTest(unittest.TestCase):
         metadata = json.loads((module_repo / "modules" / "demo" / "metadata.json").read_text())
         self.assertEqual(metadata["optionPath"], "demo")
         self.assertEqual(metadata["factory"], "mkDemo")
+        self.assertEqual(metadata["integration"], [])
         page = (module_repo / "modules" / "demo" / "page.nix").read_text()
         self.assertIn("ojuny.@optionPath@.enable = false;", page)
         self.assertIn("optionPath = \"@optionRoot@\";", page)

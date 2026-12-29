@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "unpackerr",
+  "name": "Unpackerr",
+  "description": "Archive extraction daemon for completed downloads.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkUnpackerr",
+  "optionPath": "unpackerr",
+  "page": "modules/unpackerr/page.nix",
+  "dependencies": [],
+  "integration": ["media-stack", "media-downloads"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Unpackerr",
+      "hostName": null,
+      "protocol": "tcp",
+      "port": 0,
+      "expose": "local",
+      "authentication": "none"
+    }
+  ]
+}

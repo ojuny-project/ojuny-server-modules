@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "voice-assistant",
+  "name": "Voice assistant stack",
+  "description": "Local voice assistant stack bundle.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "meta",
+  "members": [
+    "wyoming-piper",
+    "wyoming-faster-whisper",
+    "wyoming-openwakeword",
+    "wyoming-satellite"
+  ],
+  "dependencies": [],
+  "integration": ["home-assistant"],
+  "requiresRepositories": ["ojuny-server-modules"]
+}

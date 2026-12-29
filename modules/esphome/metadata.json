@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "esphome",
+  "name": "ESPHome",
+  "description": "Dashboard and compiler for ESPHome device firmware.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkEsphome",
+  "optionPath": "esphome",
+  "page": "modules/esphome/page.nix",
+  "dependencies": [],
+  "integration": ["home-assistant", "mosquitto"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "ESPHome",
+      "hostName": "esphome",
+      "protocol": "http",
+      "port": 6052,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

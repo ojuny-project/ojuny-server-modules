@@ -111,8 +111,9 @@ A module ID may contain a hyphen. An option path segment may not.
   `modules/<id>/page.nix`, or is not next to a `metadata.json` that names the
   same module ID;
 - a meta-module without members;
-- a dependency or member that is not a bare local ID or `<repo>:<id>`;
-- a local dependency or member that does not resolve in the repository;
+- a dependency, integration or member that is not a bare local ID or `<repo>:<id>`;
+- a dependency or integration entry that is not a reference or `{ anyOf = [ ... ]; }`, or an empty or duplicate `anyOf` group;
+- a local dependency, integration or member that does not resolve in the repository;
 - a required repository name that does not match `[a-z][a-z0-9_-]*`;
 - an unsupported `reusable` or `defaultInstance` value;
 - a service entry with a missing or unknown field, an invalid protocol, a
@@ -140,7 +141,8 @@ Every module has `modules/<id>/metadata.json` and `modules/<id>/README.md`.
 | `factory` | string | service, reusable | Attribute exported under `lib`. |
 | `optionPath` | string | service, reusable | Dotted option root under `ojuny`. |
 | `page` | string | service, reusable | `modules/<id>/page.nix`. |
-| `dependencies` | array of strings | yes | Local IDs or `<repo>:<id>`. |
+| `dependencies` | array of references or `{ anyOf = [...] }` | yes | Hard dependencies or OR-dependency groups. |
+| `integration` | array of references or `{ anyOf = [...] }` | no | Optional integration providers; defaults to `[]`. |
 | `requiresRepositories` | array of strings | yes | Repository names that must be present and locked. |
 | `reusable` | boolean | service, reusable | `false` for a service, `true` for a reusable module. |
 | `defaultInstance` | string or null | reusable | Suggested first instance. `null` for a service. |
@@ -338,12 +340,24 @@ The registry has no `backup` field. A module must not add one.
 
 ## Dependencies and required repositories
 
-- `dependencies` is a list of module references. A local dependency is a bare
-  ID. A cross-repository dependency is `<repo>:<id>`.
-- A dependency must exist in the resolved catalogue. A dependency that is not
-  in the catalogue is an error. A missing dependency page is installed before
-  the requested page.
+- `dependencies` is a list of hard dependency entries. Each entry is either a
+  module reference string (local ID or `<repo>:<id>`) or an OR group
+  `{ "anyOf": [ "<ref>", ... ] }`.
+- An OR group is satisfied by any one provider in the group. A plain string is
+  a one-provider group and is always required.
+- A dependency group must have at least one provider in the resolved catalogue.
+  A plain dependency that is not in the catalogue is an error. An OR group with
+  no available provider is an error.
+- A missing dependency page is installed before the requested page. For an OR
+  group, install prefers an already installed provider whose page exists; when
+  none is installed it installs the first available provider in metadata order.
 - A dependency cycle is an error.
+- `integration` uses the same reference or `{ "anyOf": [...] }` entry format and
+  describes optional providers. It defaults to `[]`, does not affect install,
+  and does not block removal.
+- Build-time evaluation asserts that every installed page has an installed page
+  satisfying each hard dependency group. For an OR group, any installed provider
+  satisfies it.
 - `requiresRepositories` names repositories that must be present and locked.
   A module that imports another repository's factory lists that repository.
 - A dependency does not install a repository. `requiresRepositories` does.

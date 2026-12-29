@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "transmission",
+  "name": "Transmission",
+  "description": "Lightweight BitTorrent client with a web interface.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkTransmission",
+  "optionPath": "transmission",
+  "page": "modules/transmission/page.nix",
+  "dependencies": [],
+  "integration": ["media-stack", "media-downloads", "readarr"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Transmission",
+      "hostName": "transmission",
+      "protocol": "http",
+      "port": 9091,
+      "expose": "proxy",
+      "authentication": "none"
+    }
+  ]
+}

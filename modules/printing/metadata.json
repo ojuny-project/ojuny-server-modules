@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "printing",
+  "name": "Printing and scanning",
+  "description": "Meta bundle for CUPS, SANE, mDNS, and web scanning.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "meta",
+  "members": ["cups", "avahi", "saned", "scanservjs"],
+  "dependencies": [],
+  "integration": [],
+  "requiresRepositories": ["ojuny-server-modules"]
+}

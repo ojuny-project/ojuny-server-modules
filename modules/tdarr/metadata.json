@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "tdarr",
+  "name": "Tdarr",
+  "description": "Distributed media transcoding and library optimization server.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkTdarr",
+  "optionPath": "tdarr",
+  "page": "modules/tdarr/page.nix",
+  "dependencies": [],
+  "integration": ["media-stack", "media-jellyfin", "plex"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Tdarr",
+      "hostName": "tdarr",
+      "protocol": "http",
+      "port": 8265,
+      "expose": "proxy",
+      "authentication": "none"
+    }
+  ]
+}

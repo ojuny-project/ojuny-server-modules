@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "nextcloud-notify-push",
+  "name": "Nextcloud notify_push",
+  "description": "Push notification backend for existing Nextcloud.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkNextcloudNotifyPush",
+  "optionPath": "nextcloud_notify_push",
+  "page": "modules/nextcloud-notify-push/page.nix",
+  "dependencies": ["nextcloud"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "integration": ["redis"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Nextcloud notify_push",
+      "hostName": null,
+      "protocol": "tcp",
+      "port": 0,
+      "expose": "local",
+      "authentication": "none"
+    }
+  ]
+}

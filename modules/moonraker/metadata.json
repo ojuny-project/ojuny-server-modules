@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "moonraker",
+  "name": "Moonraker",
+  "description": "Exposes the Klipper API and websocket layer.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkMoonraker",
+  "optionPath": "moonraker",
+  "page": "modules/moonraker/page.nix",
+  "dependencies": ["klipper"],
+  "integration": ["mainsail", "fluidd", "spoolman"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Moonraker",
+      "hostName": "moonraker",
+      "protocol": "http",
+      "port": 7125,
+      "expose": "proxy",
+      "authentication": "none"
+    }
+  ]
+}

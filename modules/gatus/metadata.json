@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "gatus",
+  "name": "Gatus",
+  "description": "Lightweight YAML-configured uptime and health checker.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkGatus",
+  "optionPath": "gatus",
+  "page": "modules/gatus/page.nix",
+  "dependencies": [],
+  "integration": ["ntfy-sh", "gotify"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Gatus",
+      "hostName": "gatus",
+      "protocol": "http",
+      "port": 8095,
+      "expose": "proxy",
+      "authentication": "none"
+    }
+  ]
+}

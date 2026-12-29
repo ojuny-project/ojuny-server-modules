@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "gitea-actions-runner",
+  "name": "Gitea Actions Runner",
+  "description": "Legacy-compatible Gitea Actions runner.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkGiteaActionsRunner",
+  "optionPath": "gitea_actions_runner",
+  "page": "modules/gitea-actions-runner/page.nix",
+  "dependencies": ["gitea"],
+  "integration": ["woodpecker-server"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Gitea Actions Runner",
+      "hostName": null,
+      "protocol": "tcp",
+      "port": 0,
+      "expose": "local",
+      "authentication": "separate"
+    }
+  ]
+}

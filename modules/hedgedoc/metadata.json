@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "hedgedoc",
+  "name": "HedgeDoc",
+  "description": "Real-time collaborative Markdown editor server.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkHedgedoc",
+  "optionPath": "hedgedoc",
+  "page": "modules/hedgedoc/page.nix",
+  "dependencies": ["postgresql"],
+  "integration": ["nextcloud", "cryptpad"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "HedgeDoc",
+      "hostName": "hedgedoc",
+      "protocol": "http",
+      "port": 3005,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "nextcloud-whiteboard-server",
+  "name": "Nextcloud Whiteboard",
+  "description": "Whiteboard backend service for existing Nextcloud.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkNextcloudWhiteboardServer",
+  "optionPath": "nextcloud_whiteboard_server",
+  "page": "modules/nextcloud-whiteboard-server/page.nix",
+  "dependencies": ["nextcloud"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "integration": [],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Nextcloud Whiteboard",
+      "hostName": null,
+      "protocol": "http",
+      "port": 3004,
+      "expose": "local",
+      "authentication": "shared"
+    }
+  ]
+}

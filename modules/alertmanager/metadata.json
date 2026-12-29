@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "alertmanager",
+  "name": "Alertmanager",
+  "description": "Alert routing, deduplication, and silencing for existing monitoring.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkAlertmanager",
+  "optionPath": "alertmanager",
+  "page": "modules/alertmanager/page.nix",
+  "dependencies": ["monitoring"],
+  "integration": ["karma", "alerta", "ntfy-sh", "gotify"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Alertmanager",
+      "hostName": "alertmanager",
+      "protocol": "http",
+      "port": 9093,
+      "expose": "proxy",
+      "authentication": "none"
+    }
+  ]
+}

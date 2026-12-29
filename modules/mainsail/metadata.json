@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "mainsail",
+  "name": "Mainsail",
+  "description": "Klipper control web frontend proxied to the shared Moonraker API.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkMainsail",
+  "optionPath": "mainsail",
+  "page": "modules/mainsail/page.nix",
+  "dependencies": ["moonraker"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "integration": ["klipper", "spoolman"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Mainsail",
+      "hostName": "mainsail",
+      "protocol": "http",
+      "port": 8084,
+      "expose": "proxy",
+      "authentication": "none"
+    }
+  ]
+}

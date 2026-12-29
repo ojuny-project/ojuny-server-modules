@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "nzbget",
+  "name": "NZBGet",
+  "description": "Usenet download client with web UI.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkNzbget",
+  "optionPath": "nzbget",
+  "page": "modules/nzbget/page.nix",
+  "dependencies": [],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "integration": ["media-stack", "media-downloads"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "NZBGet",
+      "hostName": "nzbget",
+      "protocol": "http",
+      "port": 6789,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

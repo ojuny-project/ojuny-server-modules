@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "matter-server",
+  "name": "Matter server",
+  "description": "Controls smart-home Matter devices over a local API.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkMatterServer",
+  "optionPath": "matter_server",
+  "page": "modules/matter-server/page.nix",
+  "dependencies": [],
+  "integration": ["home-assistant"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Matter Server",
+      "hostName": "matter",
+      "protocol": "http",
+      "port": 5580,
+      "expose": "proxy",
+      "authentication": "none"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "typesense",
+  "name": "Typesense",
+  "description": "Shared full-text search engine backend.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkTypesense",
+  "optionPath": "typesense",
+  "page": "modules/typesense/page.nix",
+  "dependencies": [],
+  "integration": ["meilisearch", "qdrant"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Typesense",
+      "hostName": "typesense",
+      "protocol": "http",
+      "port": 8108,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

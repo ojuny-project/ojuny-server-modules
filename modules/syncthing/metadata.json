@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "syncthing",
+  "name": "Syncthing",
+  "description": "Peer-to-peer continuous file synchronization daemon with web UI.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkSyncthing",
+  "optionPath": "syncthing",
+  "page": "modules/syncthing/page.nix",
+  "dependencies": [],
+  "integration": ["resilio-sync", "seafile"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Syncthing",
+      "hostName": "syncthing",
+      "protocol": "http",
+      "port": 8384,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

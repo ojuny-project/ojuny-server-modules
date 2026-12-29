@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "gokapi",
+  "name": "Gokapi",
+  "description": "Simple expiring file sharing with admin management.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkGokapi",
+  "optionPath": "gokapi",
+  "page": "modules/gokapi/page.nix",
+  "dependencies": [],
+  "integration": ["pairdrop", "send"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Gokapi",
+      "hostName": "gokapi",
+      "protocol": "http",
+      "port": 8083,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

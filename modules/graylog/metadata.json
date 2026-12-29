@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "graylog",
+  "name": "Graylog",
+  "description": "Centralized log collection and analysis UI.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkGraylog",
+  "optionPath": "graylog",
+  "page": "modules/graylog/page.nix",
+  "dependencies": ["mongodb", "opensearch"],
+  "integration": ["logging"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Graylog",
+      "hostName": "graylog",
+      "protocol": "http",
+      "port": 9000,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

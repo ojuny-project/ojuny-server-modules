@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "buildbot-worker",
+  "name": "Buildbot worker",
+  "description": "Buildbot worker node for running CI jobs.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkBuildbotWorker",
+  "optionPath": "buildbot_worker",
+  "page": "modules/buildbot-worker/page.nix",
+  "dependencies": ["buildbot-master"],
+  "integration": ["forgejo", "gitea"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Buildbot worker",
+      "hostName": null,
+      "protocol": "tcp",
+      "port": 0,
+      "expose": "local",
+      "authentication": "none"
+    }
+  ]
+}

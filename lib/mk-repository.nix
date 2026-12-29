@@ -26,11 +26,19 @@ let
     };
 
   validateModule =
-    { name, moduleId, module }:
+    {
+      name,
+      moduleId,
+      module,
+    }:
     let
       source = "repository ${name} module ${moduleId}";
       fail = message: "${source}: ${message}";
-      adjacent = if module ? page && builtins.isPath module.page then readAdjacentMetadata moduleId module.page else null;
+      adjacent =
+        if module ? page && builtins.isPath module.page then
+          readAdjacentMetadata moduleId module.page
+        else
+          null;
     in
     if !(builtins.isAttrs module) then
       [ (fail "module must be an attribute set") ]
@@ -40,9 +48,9 @@ let
         pageKind = "path";
       }
       ++ lib.optional ((module.id or null) != moduleId) (fail "id must equal the modules attribute name")
-      ++ lib.optional (module ? page && builtins.isPath module.page && !(builtins.pathExists module.page)) (
-        fail "page ${toString module.page} does not exist"
-      )
+      ++ lib.optional (
+        module ? page && builtins.isPath module.page && !(builtins.pathExists module.page)
+      ) (fail "page ${toString module.page} does not exist")
       ++ lib.optional (adjacent != null && !(builtins.isAttrs adjacent.value)) (
         fail "page must sit next to its metadata.json"
       )
@@ -51,24 +59,33 @@ let
       ) (fail "adjacent ${adjacent.file} does not describe module ${moduleId}");
 
   validateLocalReferences =
-    { name, modules, moduleId }:
+    {
+      name,
+      modules,
+      moduleId,
+    }:
     let
       ids = builtins.attrNames modules;
       references =
         let
           module = modules.${moduleId};
-          listFor = field: if builtins.isList (module.${field} or null) then module.${field} else [ ];
         in
-        listFor "dependencies" ++ listFor "members";
+        metadata.entriesReferences (module.dependencies or null)
+        ++ metadata.entriesReferences (module.integration or null)
+        ++ (if builtins.isList (module.members or null) then module.members else [ ]);
     in
-    map (reference: "repository ${name} module ${moduleId}: ${reference} does not resolve in this repository") (
-      builtins.filter (
-        reference:
-        builtins.isString reference
-        && patterns.referenceRepository reference == null
-        && !(builtins.elem reference ids)
-      ) references
-    );
+    map
+      (
+        reference: "repository ${name} module ${moduleId}: ${reference} does not resolve in this repository"
+      )
+      (
+        builtins.filter (
+          reference:
+          builtins.isString reference
+          && patterns.referenceRepository reference == null
+          && !(builtins.elem reference ids)
+        ) references
+      );
 
   mkRepository =
     {
@@ -81,16 +98,24 @@ let
     let
       identifiers = if builtins.isAttrs modules then builtins.attrNames modules else [ ];
       errors =
-        lib.optional (!(patterns.isRepositoryName name)) "repository name must match ${patterns.repositoryName}"
-        ++ lib.optional (!(builtins.isString url) || lib.trim url == "") "repository url must be a non-empty string"
-        ++ lib.optional (apiVersion != supportedApiVersion) "apiVersion ${toString apiVersion} is not supported by this engine"
+        lib.optional (
+          !(patterns.isRepositoryName name)
+        ) "repository name must match ${patterns.repositoryName}"
+        ++ lib.optional (
+          !(builtins.isString url) || lib.trim url == ""
+        ) "repository url must be a non-empty string"
+        ++ lib.optional (
+          apiVersion != supportedApiVersion
+        ) "apiVersion ${toString apiVersion} is not supported by this engine"
         ++ lib.optional (
           baseContractVersion != supportedBaseContractVersion
         ) "baseContractVersion ${toString baseContractVersion} is not supported by this engine"
         ++ lib.optional (!(builtins.isAttrs modules)) "modules must be an attribute set"
         ++ lib.concatMap (
           moduleId:
-          lib.optional (!(patterns.isModuleId moduleId)) "repository ${name}: module key ${moduleId} must match ${patterns.moduleId}"
+          lib.optional (
+            !(patterns.isModuleId moduleId)
+          ) "repository ${name}: module key ${moduleId} must match ${patterns.moduleId}"
           ++ validateModule {
             inherit name moduleId;
             module = modules.${moduleId};
@@ -120,7 +145,9 @@ let
     repositories:
     let
       names = map (repository: repository.name) repositories;
-      duplicates = builtins.filter (name: builtins.length (builtins.filter (other: other == name) names) > 1) names;
+      duplicates = builtins.filter (
+        name: builtins.length (builtins.filter (other: other == name) names) > 1
+      ) names;
     in
     if duplicates == [ ] then
       repositories

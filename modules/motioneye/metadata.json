@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "motioneye",
+  "name": "motionEye",
+  "description": "Motion camera web UI and recorder.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkMotioneye",
+  "optionPath": "motioneye",
+  "page": "modules/motioneye/page.nix",
+  "dependencies": [],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "integration": ["go2rtc", "frigate"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "motionEye",
+      "hostName": "motioneye",
+      "protocol": "http",
+      "port": 8765,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "element-web",
+  "name": "Element Web",
+  "description": "Static Element web client served behind the base Caddy proxy.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkElementWeb",
+  "optionPath": "element_web",
+  "page": "modules/element-web/page.nix",
+  "dependencies": [],
+  "integration": ["matrix-synapse", "matrix-tuwunel", "matrix-dendrite"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Element Web",
+      "hostName": "element",
+      "protocol": "http",
+      "port": 8086,
+      "expose": "proxy",
+      "authentication": "shared"
+    }
+  ]
+}

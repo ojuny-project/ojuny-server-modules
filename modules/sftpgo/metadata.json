@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "sftpgo",
+  "name": "SFTPGo",
+  "description": "Web admin and SFTP, WebDAV and FTP transfer server.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkSftpgo",
+  "optionPath": "sftpgo",
+  "page": "modules/sftpgo/page.nix",
+  "dependencies": [],
+  "integration": ["filebrowser", "dufs"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "SFTPGo",
+      "hostName": "sftpgo",
+      "protocol": "http",
+      "port": 8082,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

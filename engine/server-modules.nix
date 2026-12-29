@@ -6,6 +6,7 @@
 }:
 let
   mkRepositoryModule = import ../lib/mk-repository.nix { inherit lib; };
+  metadataLibrary = import ../lib/metadata.nix { inherit lib; };
   manifestLibrary = import ./manifest.nix { inherit lib; };
 
   flakeLock =
@@ -173,6 +174,60 @@ in
         inherit modules;
       };
       gatedPages = builtins.filter (page: builtins.hasAttr page.moduleName nixosModules) installedPages;
+
+      moduleForPage =
+        page:
+        let
+          matches = builtins.filter (entry: entry.repo == page.repo && entry.module.id == page.id) modules;
+        in
+        if matches == [ ] then null else (builtins.head matches).module;
+
+      splitReference =
+        defaultRepo: reference:
+        let
+          parts = lib.splitString ":" reference;
+        in
+        if builtins.length parts == 2 then
+          {
+            repo = builtins.elemAt parts 0;
+            id = builtins.elemAt parts 1;
+          }
+        else
+          {
+            repo = defaultRepo;
+            id = reference;
+          };
+
+      dependencyAssertions = lib.concatMap (
+        page:
+        let
+          module = moduleForPage page;
+          groups =
+            if module == null then [ ] else metadataLibrary.dependencyGroups (module.dependencies or [ ]);
+        in
+        if module == null then
+          [ ]
+        else
+          map (
+            group:
+            let
+              targets = map (reference: splitReference page.repo reference) group;
+              satisfied = lib.any (
+                target:
+                lib.any (candidate: candidate.repo == target.repo && candidate.id == target.id) installedPages
+              ) targets;
+              names = map (target: "${target.repo}:${target.id}") targets;
+            in
+            {
+              assertion = satisfied;
+              message =
+                if builtins.length names == 1 then
+                  "server modules: ${page.file} is missing dependency page ${builtins.head names}"
+                else
+                  "server modules: ${page.file} needs one of these dependency pages: ${lib.concatStringsSep ", " names}";
+            }
+          ) groups
+      ) installedPages;
     in
     {
       options.ojuny.servermodules = {
@@ -215,7 +270,8 @@ in
         ++ map (page: {
           assertion = builtins.elem page.repo repositoryNames && builtins.hasAttr page.input inputs;
           message = "server modules: ${page.file} is orphaned because repository ${page.repo} or input ${page.input} is missing. Run: server-modules remove ${page.repo}:${page.id}";
-        }) installedPages;
+        }) installedPages
+        ++ dependencyAssertions;
 
         environment.etc."ojuny/server-modules/inputs.json".source = lib.mkIf cfg.enable (
           pkgs.writeText "server-modules-inputs.json" (manifestLibrary.toJSON manifest)

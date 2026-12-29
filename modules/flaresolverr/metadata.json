@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "flaresolverr",
+  "name": "FlareSolverr",
+  "description": "Internal browser proxy used by indexer managers.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkFlaresolverr",
+  "optionPath": "flaresolverr",
+  "page": "modules/flaresolverr/page.nix",
+  "dependencies": [],
+  "integration": ["jackett", "media-stack"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "FlareSolverr",
+      "hostName": null,
+      "protocol": "http",
+      "port": 8191,
+      "expose": "local",
+      "authentication": "none"
+    }
+  ]
+}

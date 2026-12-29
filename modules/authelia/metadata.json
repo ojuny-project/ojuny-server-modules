@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "authelia",
+  "name": "Authelia",
+  "description": "Lightweight authentication and MFA portal that can use base LDAP.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkAuthelia",
+  "optionPath": "authelia",
+  "page": "modules/authelia/page.nix",
+  "dependencies": ["redis"],
+  "integration": ["nextcloud", "forgejo", "gitea", "outline"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Authelia",
+      "hostName": "auth",
+      "protocol": "http",
+      "port": 9091,
+      "expose": "proxy",
+      "authentication": "integrated"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "linkding",
+  "name": "Linkding",
+  "description": "Lightweight bookmark manager with SQLite storage and optional PostgreSQL.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkLinkding",
+  "optionPath": "linkding",
+  "page": "modules/linkding/page.nix",
+  "dependencies": [],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "integration": ["postgresql"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Linkding",
+      "hostName": "linkding",
+      "protocol": "http",
+      "port": 9090,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

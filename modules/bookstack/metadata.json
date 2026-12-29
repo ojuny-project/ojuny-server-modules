@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "bookstack",
+  "name": "BookStack",
+  "description": "PHP wiki with books, chapters, and page permissions.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkBookstack",
+  "optionPath": "bookstack",
+  "page": "modules/bookstack/page.nix",
+  "dependencies": ["mariadb"],
+  "integration": ["nextcloud", "outline", "wiki-js"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "BookStack",
+      "hostName": "bookstack",
+      "protocol": "http",
+      "port": 8082,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

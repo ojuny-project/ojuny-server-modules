@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "matrix-tuwunel",
+  "name": "Matrix Tuwunel",
+  "description": "Runs a lightweight Rust Matrix homeserver with embedded storage.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkMatrixTuwunel",
+  "optionPath": "matrix_tuwunel",
+  "page": "modules/matrix-tuwunel/page.nix",
+  "dependencies": [],
+  "integration": ["element-web", "coturn"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Matrix Tuwunel",
+      "hostName": "matrix",
+      "protocol": "http",
+      "port": 6167,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

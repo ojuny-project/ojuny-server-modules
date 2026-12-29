@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "gotify",
+  "name": "Gotify",
+  "description": "Self-hosted push notification server with application tokens.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkGotify",
+  "optionPath": "gotify",
+  "page": "modules/gotify/page.nix",
+  "dependencies": [],
+  "integration": ["uptime-kuma", "healthchecks", "alertmanager", "frigate"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Gotify",
+      "hostName": "gotify",
+      "protocol": "http",
+      "port": 8082,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

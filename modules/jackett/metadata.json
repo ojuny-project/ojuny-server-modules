@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "jackett",
+  "name": "Jackett",
+  "description": "Torznab indexer proxy that connects trackers to media automation services.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkJackett",
+  "optionPath": "jackett",
+  "page": "modules/jackett/page.nix",
+  "dependencies": [],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "integration": ["flaresolverr", "media-stack", "readarr"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Jackett",
+      "hostName": "jackett",
+      "protocol": "http",
+      "port": 9117,
+      "expose": "proxy",
+      "authentication": "none"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "emby",
+  "name": "Emby",
+  "description": "OCI-only proprietary media server alternative to Plex and Jellyfin.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkEmby",
+  "optionPath": "emby",
+  "page": "modules/emby/page.nix",
+  "dependencies": [],
+  "integration": ["plex", "media-stack"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Emby",
+      "hostName": "emby",
+      "protocol": "http",
+      "port": 8096,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

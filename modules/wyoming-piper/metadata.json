@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "wyoming-piper",
+  "name": "Wyoming Piper",
+  "description": "Local text-to-speech service for Home Assistant Assist.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkWyomingPiper",
+  "optionPath": "wyoming_piper",
+  "page": "modules/wyoming-piper/page.nix",
+  "dependencies": [],
+  "integration": ["home-assistant", "wyoming-satellite"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Wyoming Piper",
+      "hostName": null,
+      "protocol": "tcp",
+      "port": 10200,
+      "expose": "local",
+      "authentication": "none"
+    }
+  ]
+}

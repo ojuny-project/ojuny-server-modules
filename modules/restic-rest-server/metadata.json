@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "restic-rest-server",
+  "name": "Restic REST server",
+  "description": "Standalone REST backend for restic repositories.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkResticRestServer",
+  "optionPath": "restic_rest_server",
+  "page": "modules/restic-rest-server/page.nix",
+  "dependencies": [],
+  "integration": ["backrest", "zerobyte", { "anyOf": ["garage", "rustfs", "seaweedfs"] }],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Restic REST server",
+      "hostName": null,
+      "protocol": "http",
+      "port": 8000,
+      "expose": "local",
+      "authentication": "separate"
+    }
+  ]
+}

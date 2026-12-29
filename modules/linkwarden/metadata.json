@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "linkwarden",
+  "name": "Linkwarden",
+  "description": "Collaborative bookmark manager with webpage archiving and shared PostgreSQL.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkLinkwarden",
+  "optionPath": "linkwarden",
+  "page": "modules/linkwarden/page.nix",
+  "dependencies": ["postgresql"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "integration": [
+    {
+      "anyOf": ["garage", "rustfs", "seaweedfs"]
+    }
+  ],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Linkwarden",
+      "hostName": "linkwarden",
+      "protocol": "http",
+      "port": 3004,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

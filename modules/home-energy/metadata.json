@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "home-energy",
+  "name": "Home energy",
+  "description": "Meta bundle for solar, EV and heating telemetry and control.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "meta",
+  "members": ["evcc", "ebusd", "deye-dummycloud"],
+  "dependencies": [],
+  "integration": ["home-assistant", "mosquitto"],
+  "requiresRepositories": ["ojuny-server-modules"]
+}

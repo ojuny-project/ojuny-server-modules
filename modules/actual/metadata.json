@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "actual",
+  "name": "Actual Budget",
+  "description": "Lightweight self-hosted budgeting app using local storage.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkActual",
+  "optionPath": "actual",
+  "page": "modules/actual/page.nix",
+  "dependencies": [],
+  "integration": ["firefly-iii", "firefly-iii-data-importer"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Actual Budget",
+      "hostName": "actual",
+      "protocol": "http",
+      "port": 5006,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

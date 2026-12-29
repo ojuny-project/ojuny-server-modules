@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "ntfy-sh",
+  "name": "ntfy",
+  "description": "HTTP and WebSocket push notification service for alerts.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkNtfySh",
+  "optionPath": "ntfy_sh",
+  "page": "modules/ntfy-sh/page.nix",
+  "dependencies": [],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "integration": ["uptime-kuma", "healthchecks", "alertmanager", "frigate"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "ntfy",
+      "hostName": "ntfy",
+      "protocol": "http",
+      "port": 2586,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

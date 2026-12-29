@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "nextcloud-addons",
+  "name": "Nextcloud add-ons",
+  "description": "Meta bundle for Nextcloud push, whiteboard and Talk signaling add-ons.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "meta",
+  "members": [
+    "nextcloud",
+    "nextcloud-notify-push",
+    "nextcloud-whiteboard-server",
+    "nextcloud-spreed-signaling",
+    "coturn"
+  ],
+  "dependencies": [],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "integration": ["redis"]
+}

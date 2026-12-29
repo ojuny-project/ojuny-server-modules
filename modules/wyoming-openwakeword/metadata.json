@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "wyoming-openwakeword",
+  "name": "Wyoming OpenWakeWord",
+  "description": "OpenWakeWord wakeword detection service for Home Assistant Assist.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkWyomingOpenwakeword",
+  "optionPath": "wyoming_openwakeword",
+  "page": "modules/wyoming-openwakeword/page.nix",
+  "dependencies": [],
+  "integration": ["home-assistant", "wyoming-satellite"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Wyoming OpenWakeWord",
+      "hostName": null,
+      "protocol": "tcp",
+      "port": 10400,
+      "expose": "local",
+      "authentication": "none"
+    }
+  ]
+}

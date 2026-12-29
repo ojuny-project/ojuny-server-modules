@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "paperless",
+  "name": "Paperless-ngx",
+  "description": "Paperless-ngx document ingestion, OCR, and search.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkPaperless",
+  "optionPath": "paperless",
+  "page": "modules/paperless/page.nix",
+  "dependencies": ["postgresql", "redis"],
+  "integration": ["gotenberg", "tika", { "anyOf": ["garage", "rustfs", "seaweedfs"] }],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Paperless-ngx",
+      "hostName": "paperless",
+      "protocol": "http",
+      "port": 28981,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

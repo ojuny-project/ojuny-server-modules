@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "seafile",
+  "name": "Seafile",
+  "description": "OCI-based file sync and share server.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkSeafile",
+  "optionPath": "seafile",
+  "page": "modules/seafile/page.nix",
+  "dependencies": ["mariadb", "memcached"],
+  "integration": ["syncthing", "resilio-sync"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Seafile",
+      "hostName": "seafile",
+      "protocol": "http",
+      "port": 8000,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

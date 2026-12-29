@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "saned",
+  "name": "SANE scanner daemon",
+  "description": "Local network scanner access service.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkSaned",
+  "optionPath": "saned",
+  "page": "modules/saned/page.nix",
+  "dependencies": [],
+  "integration": ["avahi", "scanservjs"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "SANE scanner daemon",
+      "hostName": null,
+      "protocol": "tcp",
+      "port": 6566,
+      "expose": "local",
+      "authentication": "none"
+    }
+  ]
+}

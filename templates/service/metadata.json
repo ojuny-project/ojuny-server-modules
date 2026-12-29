@@ -10,6 +10,7 @@
   "optionPath": "<optionPath>",
   "page": "modules/<id>/page.nix",
   "dependencies": [],
+  "integration": [],
   "requiresRepositories": ["<repo>"],
   "reusable": false,
   "defaultInstance": null

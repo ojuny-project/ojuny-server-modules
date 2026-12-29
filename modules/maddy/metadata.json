@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "maddy",
+  "name": "Maddy",
+  "description": "All-in-one SMTP and IMAP mail server with local mailbox storage.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkMaddy",
+  "optionPath": "maddy",
+  "page": "modules/maddy/page.nix",
+  "dependencies": [],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "integration": ["dovecot", "postfix", "stalwart"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Maddy",
+      "hostName": null,
+      "protocol": "tcp",
+      "port": 25,
+      "expose": "local",
+      "authentication": "separate"
+    }
+  ]
+}

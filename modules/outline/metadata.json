@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "outline",
+  "name": "Outline",
+  "description": "Modern team knowledge base with S3-compatible storage.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkOutline",
+  "optionPath": "outline",
+  "page": "modules/outline/page.nix",
+  "dependencies": ["postgresql", "redis"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "integration": [
+    {
+      "anyOf": ["garage", "rustfs", "seaweedfs"]
+    },
+    "keycloak",
+    "authelia"
+  ],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Outline",
+      "hostName": "outline",
+      "protocol": "http",
+      "port": 3005,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

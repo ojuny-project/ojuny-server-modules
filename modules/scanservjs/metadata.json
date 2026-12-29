@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "scanservjs",
+  "name": "ScanServJS",
+  "description": "Web frontend for SANE scanners.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkScanservjs",
+  "optionPath": "scanservjs",
+  "page": "modules/scanservjs/page.nix",
+  "dependencies": ["saned"],
+  "integration": ["avahi", "cups"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "ScanServJS",
+      "hostName": "scanservjs",
+      "protocol": "http",
+      "port": 8090,
+      "expose": "proxy",
+      "authentication": "none"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "ebusd",
+  "name": "ebusd",
+  "description": "Reads and controls eBUS heating systems over MQTT and TCP.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkEbusd",
+  "optionPath": "ebusd",
+  "page": "modules/ebusd/page.nix",
+  "dependencies": [],
+  "integration": ["mosquitto", "home-assistant"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "ebusd",
+      "hostName": null,
+      "protocol": "tcp",
+      "port": 8888,
+      "expose": "local",
+      "authentication": "none"
+    }
+  ]
+}

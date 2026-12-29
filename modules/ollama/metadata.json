@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "ollama",
+  "name": "Ollama",
+  "description": "Local model serving runtime with an HTTP API.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkOllama",
+  "optionPath": "ollama",
+  "page": "modules/ollama/page.nix",
+  "dependencies": [],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "integration": ["open-webui", "librechat", "local-ai"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Ollama",
+      "hostName": null,
+      "protocol": "http",
+      "port": 11434,
+      "expose": "local",
+      "authentication": "none"
+    }
+  ]
+}

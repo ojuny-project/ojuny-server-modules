@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "attic",
+  "name": "Attic binary cache",
+  "description": "Content-addressed Nix binary cache with token auth and local or S3 storage.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkAttic",
+  "optionPath": "attic",
+  "page": "modules/attic/page.nix",
+  "dependencies": [],
+  "integration": ["postgresql", { "anyOf": ["garage", "rustfs", "seaweedfs"] }, "monitoring"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Attic",
+      "hostName": "attic",
+      "protocol": "http",
+      "port": 8086,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

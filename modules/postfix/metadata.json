@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "postfix",
+  "name": "Postfix",
+  "description": "SMTP server for self-hosted mail delivery and submission.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkPostfix",
+  "optionPath": "postfix",
+  "page": "modules/postfix/page.nix",
+  "dependencies": [],
+  "integration": ["dovecot", "stalwart"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Postfix SMTP",
+      "hostName": "mail",
+      "protocol": "tcp",
+      "port": 25,
+      "expose": "local",
+      "authentication": "none"
+    }
+  ]
+}

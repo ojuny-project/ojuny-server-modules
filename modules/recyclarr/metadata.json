@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "recyclarr",
+  "name": "Recyclarr",
+  "description": "Synchronizes quality profiles and custom formats for Radarr/Sonarr.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkRecyclarr",
+  "optionPath": "recyclarr",
+  "page": "modules/recyclarr/page.nix",
+  "dependencies": [],
+  "integration": ["media-stack", "media-movies", "media-shows"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Recyclarr",
+      "hostName": null,
+      "protocol": "tcp",
+      "port": 0,
+      "expose": "local",
+      "authentication": "none"
+    }
+  ]
+}

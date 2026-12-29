@@ -10,5 +10,6 @@
     "<member>"
   ],
   "dependencies": [],
+  "integration": [],
   "requiresRepositories": ["<repo>"]
 }

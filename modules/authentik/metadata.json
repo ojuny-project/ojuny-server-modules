@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "authentik",
+  "name": "Authentik",
+  "description": "Full identity provider with web UI, workers, and OIDC/SAML support.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkAuthentik",
+  "optionPath": "authentik",
+  "page": "modules/authentik/page.nix",
+  "dependencies": ["postgresql", "redis"],
+  "integration": ["nextcloud", "forgejo", "gitea", "keycloak"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Authentik",
+      "hostName": "authentik",
+      "protocol": "http",
+      "port": 9000,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

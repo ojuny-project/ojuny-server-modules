@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "deye-dummycloud",
+  "name": "Deye Dummycloud",
+  "description": "Local cloud emulator for supported Deye solar inverters.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkDeyeDummycloud",
+  "optionPath": "deye_dummycloud",
+  "page": "modules/deye-dummycloud/page.nix",
+  "dependencies": [],
+  "integration": ["home-assistant", "mosquitto"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Deye Dummycloud",
+      "hostName": null,
+      "protocol": "tcp",
+      "port": 0,
+      "expose": "local",
+      "authentication": "none"
+    }
+  ]
+}

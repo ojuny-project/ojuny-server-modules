@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "calibre-web",
+  "name": "Calibre-Web",
+  "description": "Web frontend for browsing and downloading books from an existing Calibre library.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkCalibreWeb",
+  "optionPath": "calibre_web",
+  "page": "modules/calibre-web/page.nix",
+  "dependencies": [],
+  "integration": ["readarr", "media-stack"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Calibre-Web",
+      "hostName": "books",
+      "protocol": "http",
+      "port": 8083,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "opensearch",
+  "name": "OpenSearch",
+  "description": "OpenSearch server for log and index workloads.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkOpensearch",
+  "optionPath": "opensearch",
+  "page": "modules/opensearch/page.nix",
+  "dependencies": [],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "integration": ["opensearch-dashboards", "graylog", "logging"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "OpenSearch",
+      "hostName": null,
+      "protocol": "http",
+      "port": 9200,
+      "expose": "local",
+      "authentication": "none"
+    }
+  ]
+}

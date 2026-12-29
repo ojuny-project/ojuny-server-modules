@@ -24,9 +24,10 @@ let
         version
         backendVersion
         kind
-        dependencies
         requiresRepositories
         ;
+      dependencies = module.dependencies or [ ];
+      integration = module.integration or [ ];
       services = module.services or [ ];
     }
     // (

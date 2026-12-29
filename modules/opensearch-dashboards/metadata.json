@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "opensearch-dashboards",
+  "name": "OpenSearch Dashboards",
+  "description": "Dashboard UI for OpenSearch.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkOpensearchDashboards",
+  "optionPath": "opensearch_dashboards",
+  "page": "modules/opensearch-dashboards/page.nix",
+  "dependencies": ["opensearch"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "integration": ["graylog"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "OpenSearch Dashboards",
+      "hostName": "dashboards",
+      "protocol": "http",
+      "port": 5601,
+      "expose": "proxy",
+      "authentication": "none"
+    }
+  ]
+}

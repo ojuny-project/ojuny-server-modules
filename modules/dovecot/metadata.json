@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "dovecot",
+  "name": "Dovecot",
+  "description": "IMAP and POP3 mailbox server for a self-hosted mail stack.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkDovecot",
+  "optionPath": "dovecot",
+  "page": "modules/dovecot/page.nix",
+  "dependencies": [],
+  "integration": ["postfix", "stalwart"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Dovecot",
+      "hostName": "dovecot",
+      "protocol": "tcp",
+      "port": 143,
+      "expose": "direct",
+      "authentication": "separate"
+    }
+  ]
+}

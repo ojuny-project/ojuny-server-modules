@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "commafeed",
+  "name": "CommaFeed",
+  "description": "JVM-based RSS reader with embedded storage.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkCommafeed",
+  "optionPath": "commafeed",
+  "page": "modules/commafeed/page.nix",
+  "dependencies": [],
+  "integration": ["miniflux", "freshrss"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "CommaFeed",
+      "hostName": "commafeed",
+      "protocol": "http",
+      "port": 8082,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

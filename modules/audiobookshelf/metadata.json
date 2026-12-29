@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "audiobookshelf",
+  "name": "Audiobookshelf",
+  "description": "Self-hosted audiobook and podcast library server.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkAudiobookshelf",
+  "optionPath": "audiobookshelf",
+  "page": "modules/audiobookshelf/page.nix",
+  "dependencies": [],
+  "integration": ["media-stack"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Audiobookshelf",
+      "hostName": "audiobookshelf",
+      "protocol": "http",
+      "port": 8000,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

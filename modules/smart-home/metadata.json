@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "smart-home",
+  "name": "Smart home",
+  "description": "Meta bundle for the Home Assistant smart-home stack.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "meta",
+  "members": [
+    "home-assistant",
+    "mosquitto",
+    "zigbee2mqtt",
+    "zwave-js-ui",
+    "matter-server",
+    "esphome",
+    "node-red"
+  ],
+  "dependencies": [],
+  "integration": ["frigate", "go2rtc", "homebridge", "evcc", "ebusd"],
+  "requiresRepositories": ["ojuny-server-modules"]
+}

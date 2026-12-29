@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "media-automation",
+  "name": "Media automation",
+  "description": "Bundles media acquisition and cleanup add-on services.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "meta",
+  "members": [
+    "media-stack",
+    "jackett",
+    "flaresolverr",
+    "autobrr",
+    "cross-seed",
+    "recyclarr",
+    "unpackerr"
+  ],
+  "dependencies": [],
+  "integration": ["media-downloads", "media-movies", "media-shows", "media-music"],
+  "requiresRepositories": ["ojuny-server-modules"]
+}

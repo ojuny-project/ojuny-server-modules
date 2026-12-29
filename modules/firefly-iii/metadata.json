@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "firefly-iii",
+  "name": "Firefly III",
+  "description": "Full-featured personal finance and budgeting application.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkFireflyIii",
+  "optionPath": "firefly_iii",
+  "page": "modules/firefly-iii/page.nix",
+  "dependencies": [{ "anyOf": ["mariadb", "postgresql"] }],
+  "integration": ["firefly-iii-data-importer", "actual"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Firefly III",
+      "hostName": "firefly",
+      "protocol": "http",
+      "port": 8091,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

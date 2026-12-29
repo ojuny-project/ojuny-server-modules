@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "headscale",
+  "name": "Headscale",
+  "description": "Self-hosted control plane for Tailscale-compatible clients.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkHeadscale",
+  "optionPath": "headscale",
+  "page": "modules/headscale/page.nix",
+  "dependencies": ["postgresql"],
+  "integration": ["headplane", "keycloak", "authelia"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Headscale",
+      "hostName": "headscale",
+      "protocol": "http",
+      "port": 8087,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

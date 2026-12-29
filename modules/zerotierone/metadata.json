@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "zerotierone",
+  "name": "ZeroTier One",
+  "description": "ZeroTier overlay network agent and local controller.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkZerotierone",
+  "optionPath": "zerotierone",
+  "page": "modules/zerotierone/page.nix",
+  "dependencies": [],
+  "integration": ["headscale", "netbird"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "ZeroTier One",
+      "hostName": null,
+      "protocol": "udp",
+      "port": 9993,
+      "expose": "local",
+      "authentication": "none"
+    }
+  ]
+}

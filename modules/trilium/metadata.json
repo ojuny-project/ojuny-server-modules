@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "trilium",
+  "name": "Trilium",
+  "description": "Rich hierarchical note-taking server with a web interface.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkTrilium",
+  "optionPath": "trilium",
+  "page": "modules/trilium/page.nix",
+  "dependencies": [],
+  "integration": ["memos", "silverbullet"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Trilium",
+      "hostName": "trilium",
+      "protocol": "http",
+      "port": 8088,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

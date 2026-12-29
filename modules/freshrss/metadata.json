@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "freshrss",
+  "name": "FreshRSS",
+  "description": "PHP RSS aggregator with shared database support.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkFreshrss",
+  "optionPath": "freshrss",
+  "page": "modules/freshrss/page.nix",
+  "dependencies": ["postgresql"],
+  "integration": ["miniflux", "commafeed"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "FreshRSS",
+      "hostName": "freshrss",
+      "protocol": "http",
+      "port": 8094,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

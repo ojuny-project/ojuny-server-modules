@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "alerting",
+  "name": "Alerting stack bundle",
+  "description": "Meta bundle for the Prometheus/Grafana alerting stack.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "meta",
+  "members": ["alertmanager", "karma"],
+  "dependencies": [],
+  "integration": ["monitoring", "ntfy-sh", "gotify"],
+  "requiresRepositories": ["ojuny-server-modules"]
+}

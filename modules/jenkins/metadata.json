@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "jenkins",
+  "name": "Jenkins",
+  "description": "Java CI automation server with plugin-based pipelines and local build tools.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkJenkins",
+  "optionPath": "jenkins",
+  "page": "modules/jenkins/page.nix",
+  "dependencies": [],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "integration": ["forgejo", "gitea"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Jenkins",
+      "hostName": "jenkins",
+      "protocol": "http",
+      "port": 8087,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

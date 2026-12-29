@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "seaweedfs",
+  "name": "SeaweedFS",
+  "description": "Distributed S3-compatible object storage with filer.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkSeaweedfs",
+  "optionPath": "seaweedfs",
+  "page": "modules/seaweedfs/page.nix",
+  "dependencies": [],
+  "integration": ["immich", "ente", "outline", "paperless", "attic", "backrest", "nextcloud"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "SeaweedFS",
+      "hostName": "seaweedfs",
+      "protocol": "http",
+      "port": 8888,
+      "expose": "proxy",
+      "authentication": "none"
+    }
+  ]
+}

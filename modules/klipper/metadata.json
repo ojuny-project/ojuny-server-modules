@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "klipper",
+  "name": "Klipper",
+  "description": "Klipper 3D printer firmware host service exposing a local API socket.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkKlipper",
+  "optionPath": "klipper",
+  "page": "modules/klipper/page.nix",
+  "dependencies": [],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "integration": ["moonraker", "mainsail", "fluidd", "spoolman"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Klipper",
+      "hostName": null,
+      "protocol": "tcp",
+      "port": 0,
+      "expose": "local",
+      "authentication": "none"
+    }
+  ]
+}

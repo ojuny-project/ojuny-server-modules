@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "nextcloud-spreed-signaling",
+  "name": "Nextcloud Talk signaling",
+  "description": "High-performance signaling backend for Nextcloud Talk.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkNextcloudSpreedSignaling",
+  "optionPath": "nextcloud_spreed_signaling",
+  "page": "modules/nextcloud-spreed-signaling/page.nix",
+  "dependencies": ["nextcloud", "coturn"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "integration": ["redis"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Nextcloud Talk signaling",
+      "hostName": "talk",
+      "protocol": "http",
+      "port": 8088,
+      "expose": "proxy",
+      "authentication": "shared"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "firefly-iii-data-importer",
+  "name": "Firefly III Data Importer",
+  "description": "Companion importer service for Firefly III transaction data.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkFireflyIiiDataImporter",
+  "optionPath": "firefly_iii_data_importer",
+  "page": "modules/firefly-iii-data-importer/page.nix",
+  "dependencies": ["firefly-iii"],
+  "integration": [],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Firefly III Data Importer",
+      "hostName": "firefly-importer",
+      "protocol": "http",
+      "port": 8092,
+      "expose": "proxy",
+      "authentication": "shared"
+    }
+  ]
+}

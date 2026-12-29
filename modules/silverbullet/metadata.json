@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "silverbullet",
+  "name": "SilverBullet",
+  "description": "Markdown knowledge base backed by a filesystem space.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkSilverbullet",
+  "optionPath": "silverbullet",
+  "page": "modules/silverbullet/page.nix",
+  "dependencies": [],
+  "integration": ["memos", "trilium"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "SilverBullet",
+      "hostName": "silverbullet",
+      "protocol": "http",
+      "port": 3001,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

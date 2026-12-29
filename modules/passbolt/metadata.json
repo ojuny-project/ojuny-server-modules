@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "passbolt",
+  "name": "Passbolt",
+  "description": "OCI-only team password manager with GPG-based secrets.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkPassbolt",
+  "optionPath": "passbolt",
+  "page": "modules/passbolt/page.nix",
+  "dependencies": ["mariadb"],
+  "integration": ["vaultwarden", "bitwarden-official"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Passbolt",
+      "hostName": "passbolt",
+      "protocol": "http",
+      "port": 8083,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

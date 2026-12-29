@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "dufs",
+  "name": "Dufs",
+  "description": "Lightweight web file server with upload and WebDAV support.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkDufs",
+  "optionPath": "dufs",
+  "page": "modules/dufs/page.nix",
+  "dependencies": [],
+  "integration": ["filebrowser", "sftpgo"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Dufs",
+      "hostName": "dufs",
+      "protocol": "http",
+      "port": 5000,
+      "expose": "proxy",
+      "authentication": "none"
+    }
+  ]
+}

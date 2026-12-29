@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "kavita",
+  "name": "Kavita",
+  "description": "Reading server for comics, manga, and ebooks with a web interface.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkKavita",
+  "optionPath": "kavita",
+  "page": "modules/kavita/page.nix",
+  "dependencies": [],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "integration": ["readarr", "media-stack"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Kavita",
+      "hostName": "kavita",
+      "protocol": "http",
+      "port": 5000,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

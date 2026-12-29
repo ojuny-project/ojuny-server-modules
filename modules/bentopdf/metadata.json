@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "bentopdf",
+  "name": "BentoPDF",
+  "description": "Package-only static client-side PDF editing toolkit.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkBentopdf",
+  "optionPath": "bentopdf",
+  "page": "modules/bentopdf/page.nix",
+  "dependencies": [],
+  "integration": ["stirling-pdf"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "BentoPDF",
+      "hostName": "bentopdf",
+      "protocol": "http",
+      "port": 8097,
+      "expose": "proxy",
+      "authentication": "none"
+    }
+  ]
+}

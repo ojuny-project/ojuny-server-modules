@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "gitea",
+  "name": "Gitea",
+  "description": "Gitea Git hosting and collaboration server.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkGitea",
+  "optionPath": "gitea",
+  "page": "modules/gitea/page.nix",
+  "dependencies": ["postgresql"],
+  "integration": ["gitea-actions-runner", "woodpecker-server", "authelia", "keycloak"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Gitea",
+      "hostName": "gitea",
+      "protocol": "http",
+      "port": 3003,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

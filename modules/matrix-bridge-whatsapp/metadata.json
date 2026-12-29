@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "matrix-bridge-whatsapp",
+  "name": "Matrix WhatsApp bridge",
+  "description": "Bridges WhatsApp conversations and Matrix rooms.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkMatrixBridgeWhatsapp",
+  "optionPath": "matrix_bridge_whatsapp",
+  "page": "modules/matrix-bridge-whatsapp/page.nix",
+  "dependencies": ["matrix-synapse"],
+  "integration": ["element-web"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Matrix WhatsApp bridge",
+      "hostName": "matrix-bridge-whatsapp",
+      "protocol": "tcp",
+      "port": 29318,
+      "expose": "local",
+      "authentication": "none"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "gonic",
+  "name": "Gonic",
+  "description": "Lightweight Subsonic-compatible music streaming server.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkGonic",
+  "optionPath": "gonic",
+  "page": "modules/gonic/page.nix",
+  "dependencies": [],
+  "integration": ["media-stack"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Gonic",
+      "hostName": "gonic",
+      "protocol": "http",
+      "port": 4747,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

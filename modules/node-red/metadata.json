@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "node-red",
+  "name": "Node-RED",
+  "description": "Visual flow automation server for home and integrations.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkNodeRed",
+  "optionPath": "node_red",
+  "page": "modules/node-red/page.nix",
+  "dependencies": [],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "integration": ["home-assistant", "mosquitto"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Node-RED",
+      "hostName": "node-red",
+      "protocol": "http",
+      "port": 1880,
+      "expose": "proxy",
+      "authentication": "none"
+    }
+  ]
+}

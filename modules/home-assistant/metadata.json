@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "home-assistant",
+  "name": "Home Assistant",
+  "description": "Central home automation controller with integrations and dashboards.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkHomeAssistant",
+  "optionPath": "home_assistant",
+  "page": "modules/home-assistant/page.nix",
+  "dependencies": [],
+  "integration": [
+    "mosquitto",
+    "zigbee2mqtt",
+    "zwave-js-ui",
+    "matter-server",
+    "esphome",
+    "node-red",
+    "frigate"
+  ],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Home Assistant",
+      "hostName": "homeassistant",
+      "protocol": "http",
+      "port": 8123,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "memcached",
+  "name": "Memcached",
+  "description": "Provides a shared in-memory cache for applications.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkMemcached",
+  "optionPath": "memcached",
+  "page": "modules/memcached/page.nix",
+  "dependencies": [],
+  "integration": ["redis", "nextcloud"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Memcached",
+      "hostName": "memcached",
+      "protocol": "tcp",
+      "port": 11211,
+      "expose": "local",
+      "authentication": "none"
+    }
+  ]
+}

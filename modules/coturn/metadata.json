@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "coturn",
+  "name": "Coturn",
+  "description": "TURN and STUN relay for NAT traversal and WebRTC traffic.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkCoturn",
+  "optionPath": "coturn",
+  "page": "modules/coturn/page.nix",
+  "dependencies": [],
+  "integration": ["nextcloud-spreed-signaling", "pairdrop", "matrix-synapse", "headscale"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Coturn",
+      "hostName": "coturn",
+      "protocol": "udp",
+      "port": 3478,
+      "expose": "direct",
+      "authentication": "shared"
+    }
+  ]
+}

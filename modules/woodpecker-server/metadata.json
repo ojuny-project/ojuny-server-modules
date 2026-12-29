@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "woodpecker-server",
+  "name": "Woodpecker CI server",
+  "description": "SCM-integrated CI server with web UI.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkWoodpeckerServer",
+  "optionPath": "woodpecker_server",
+  "page": "modules/woodpecker-server/page.nix",
+  "dependencies": ["postgresql"],
+  "integration": ["forgejo", "gitea", "gitlab"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Woodpecker CI",
+      "hostName": "woodpecker",
+      "protocol": "http",
+      "port": 8000,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

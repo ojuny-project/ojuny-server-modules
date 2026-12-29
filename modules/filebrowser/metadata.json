@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "filebrowser",
+  "name": "FileBrowser",
+  "description": "Browser-based file upload, download, and file management interface.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkFilebrowser",
+  "optionPath": "filebrowser",
+  "page": "modules/filebrowser/page.nix",
+  "dependencies": [],
+  "integration": ["sftpgo", "dufs"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "FileBrowser",
+      "hostName": "filebrowser",
+      "protocol": "http",
+      "port": 8090,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

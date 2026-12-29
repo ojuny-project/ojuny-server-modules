@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "readarr",
+  "name": "Readarr",
+  "description": "Book-focused *arr automation service.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkReadarr",
+  "optionPath": "readarr",
+  "page": "modules/readarr/page.nix",
+  "dependencies": [],
+  "integration": ["media-stack", "media-downloads", "kavita", "komga", "calibre-web"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Readarr",
+      "hostName": "readarr",
+      "protocol": "http",
+      "port": 8787,
+      "expose": "proxy",
+      "authentication": "none"
+    }
+  ]
+}

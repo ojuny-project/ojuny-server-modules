@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "miniflux",
+  "name": "Miniflux",
+  "description": "Reads RSS feeds with PostgreSQL storage.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkMiniflux",
+  "optionPath": "miniflux",
+  "page": "modules/miniflux/page.nix",
+  "dependencies": ["postgresql"],
+  "integration": ["freshrss", "commafeed"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Miniflux",
+      "hostName": "miniflux",
+      "protocol": "http",
+      "port": 8080,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

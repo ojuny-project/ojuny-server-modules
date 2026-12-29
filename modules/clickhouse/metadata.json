@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "clickhouse",
+  "name": "ClickHouse",
+  "description": "Column-oriented analytics database for shared analytics workloads.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkClickhouse",
+  "optionPath": "clickhouse",
+  "page": "modules/clickhouse/page.nix",
+  "dependencies": [],
+  "integration": ["plausible", "monitoring"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "ClickHouse",
+      "hostName": "clickhouse",
+      "protocol": "http",
+      "port": 8123,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

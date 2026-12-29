@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "docspell",
+  "name": "Docspell",
+  "description": "OCI-based document management and OCR alternative to Paperless.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkDocspell",
+  "optionPath": "docspell",
+  "page": "modules/docspell/page.nix",
+  "dependencies": ["postgresql"],
+  "integration": ["documents"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Docspell",
+      "hostName": "docspell",
+      "protocol": "http",
+      "port": 7880,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

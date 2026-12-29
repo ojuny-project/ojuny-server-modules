@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "zigbee2mqtt",
+  "name": "Zigbee2MQTT",
+  "description": "Zigbee to MQTT bridge for smart-home devices.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkZigbee2mqtt",
+  "optionPath": "zigbee2mqtt",
+  "page": "modules/zigbee2mqtt/page.nix",
+  "dependencies": ["mosquitto"],
+  "integration": ["home-assistant"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Zigbee2MQTT",
+      "hostName": "zigbee2mqtt",
+      "protocol": "http",
+      "port": 8086,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

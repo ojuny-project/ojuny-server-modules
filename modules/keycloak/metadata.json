@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "keycloak",
+  "name": "Keycloak",
+  "description": "Full OIDC and SAML identity provider backed by shared PostgreSQL.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkKeycloak",
+  "optionPath": "keycloak",
+  "page": "modules/keycloak/page.nix",
+  "dependencies": ["postgresql"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "integration": ["authelia", "authentik", "nextcloud", "forgejo", "gitea"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Keycloak",
+      "hostName": "keycloak",
+      "protocol": "http",
+      "port": 8082,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "ncps",
+  "name": "ncps",
+  "description": "Pull-through Nix binary cache proxy.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkNcps",
+  "optionPath": "ncps",
+  "page": "modules/ncps/page.nix",
+  "dependencies": [],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "integration": ["attic", "harmonia", "monitoring"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "ncps",
+      "hostName": "ncps",
+      "protocol": "http",
+      "port": 8501,
+      "expose": "proxy",
+      "authentication": "none"
+    }
+  ]
+}

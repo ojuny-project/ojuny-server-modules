@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "wyoming-faster-whisper",
+  "name": "Wyoming Faster-Whisper",
+  "description": "Local speech-to-text service for Home Assistant Assist.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkWyomingFasterWhisper",
+  "optionPath": "wyoming_faster_whisper",
+  "page": "modules/wyoming-faster-whisper/page.nix",
+  "dependencies": [],
+  "integration": ["home-assistant", "wyoming-satellite"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Wyoming Faster-Whisper",
+      "hostName": null,
+      "protocol": "tcp",
+      "port": 10300,
+      "expose": "local",
+      "authentication": "none"
+    }
+  ]
+}

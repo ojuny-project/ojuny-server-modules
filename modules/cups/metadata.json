@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "cups",
+  "name": "CUPS",
+  "description": "Print server with shared printers and a web interface.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkCups",
+  "optionPath": "cups",
+  "page": "modules/cups/page.nix",
+  "dependencies": [],
+  "integration": ["avahi", "scanservjs"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "CUPS",
+      "hostName": "cups",
+      "protocol": "http",
+      "port": 631,
+      "expose": "proxy",
+      "authentication": "integrated"
+    }
+  ]
+}

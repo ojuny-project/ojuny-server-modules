@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "wyoming-satellite",
+  "name": "Wyoming Satellite",
+  "description": "Voice satellite service for local voice assistants.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkWyomingSatellite",
+  "optionPath": "wyoming_satellite",
+  "page": "modules/wyoming-satellite/page.nix",
+  "dependencies": [],
+  "integration": ["wyoming-piper", "wyoming-faster-whisper", "wyoming-openwakeword", "home-assistant"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Wyoming Satellite",
+      "hostName": null,
+      "protocol": "tcp",
+      "port": 10700,
+      "expose": "local",
+      "authentication": "none"
+    }
+  ]
+}

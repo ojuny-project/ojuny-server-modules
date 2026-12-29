@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "goatcounter",
+  "name": "GoatCounter",
+  "description": "Minimal privacy-friendly web analytics with embedded SQLite storage.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkGoatcounter",
+  "optionPath": "goatcounter",
+  "page": "modules/goatcounter/page.nix",
+  "dependencies": [],
+  "integration": ["umami", "plausible"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "GoatCounter",
+      "hostName": "goatcounter",
+      "protocol": "http",
+      "port": 8093,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

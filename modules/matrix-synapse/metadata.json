@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "matrix-synapse",
+  "name": "Matrix Synapse",
+  "description": "Runs the reference Matrix homeserver with PostgreSQL storage.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkMatrixSynapse",
+  "optionPath": "matrix_synapse",
+  "page": "modules/matrix-synapse/page.nix",
+  "dependencies": ["postgresql", "redis"],
+  "integration": ["element-web", "coturn"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Matrix Synapse",
+      "hostName": "matrix",
+      "protocol": "http",
+      "port": 8008,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "kener",
+  "name": "Kener",
+  "description": "Self-hosted status page and uptime monitor backed by shared Redis.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkKener",
+  "optionPath": "kener",
+  "page": "modules/kener/page.nix",
+  "dependencies": ["redis"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "integration": ["ntfy-sh", "gotify"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Kener",
+      "hostName": "kener",
+      "protocol": "http",
+      "port": 3003,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

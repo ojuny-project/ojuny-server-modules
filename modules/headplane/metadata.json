@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "headplane",
+  "name": "Headplane",
+  "description": "Web administration UI for Headscale.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkHeadplane",
+  "optionPath": "headplane",
+  "page": "modules/headplane/page.nix",
+  "dependencies": ["headscale"],
+  "integration": ["keycloak", "authelia"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Headplane",
+      "hostName": "headplane",
+      "protocol": "http",
+      "port": 3006,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

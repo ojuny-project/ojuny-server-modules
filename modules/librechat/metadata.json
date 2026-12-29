@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "librechat",
+  "name": "LibreChat",
+  "description": "Multi-provider AI chat interface backed by shared MongoDB and Meilisearch.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkLibrechat",
+  "optionPath": "librechat",
+  "page": "modules/librechat/page.nix",
+  "dependencies": ["mongodb", "meilisearch"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "integration": ["ollama", "local-ai"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "LibreChat",
+      "hostName": "librechat",
+      "protocol": "http",
+      "port": 3080,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

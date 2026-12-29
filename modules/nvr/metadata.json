@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "nvr",
+  "name": "NVR stack",
+  "description": "Meta bundle for Frigate with stream gateway and MQTT.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "meta",
+  "members": [
+    "frigate",
+    "go2rtc",
+    "mosquitto"
+  ],
+  "dependencies": [],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "integration": ["home-assistant"]
+}

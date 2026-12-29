@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "privatebin",
+  "name": "PrivateBin",
+  "description": "Client-side encrypted pastebin with configurable storage.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkPrivatebin",
+  "optionPath": "privatebin",
+  "page": "modules/privatebin/page.nix",
+  "dependencies": [],
+  "integration": ["yopass", "microbin"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "PrivateBin",
+      "hostName": "pastebin",
+      "protocol": "http",
+      "port": 8087,
+      "expose": "proxy",
+      "authentication": "none"
+    }
+  ]
+}

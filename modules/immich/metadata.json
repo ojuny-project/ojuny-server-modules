@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "immich",
+  "name": "Immich",
+  "description": "High-performance self-hosted photo and video library server.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkImmich",
+  "optionPath": "immich",
+  "page": "modules/immich/page.nix",
+  "dependencies": [
+    "postgresql",
+    "redis",
+    {
+      "anyOf": ["garage", "rustfs", "seaweedfs"]
+    }
+  ],
+  "integration": ["monitoring"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Immich",
+      "hostName": "immich",
+      "protocol": "http",
+      "port": 2283,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

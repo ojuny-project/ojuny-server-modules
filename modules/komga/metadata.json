@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "komga",
+  "name": "Komga",
+  "description": "Comics, manga, and ebook media server with library management.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkKomga",
+  "optionPath": "komga",
+  "page": "modules/komga/page.nix",
+  "dependencies": [],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "integration": ["readarr", "media-stack"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Komga",
+      "hostName": "komga",
+      "protocol": "http",
+      "port": 8083,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

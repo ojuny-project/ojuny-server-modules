@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "airsonic",
+  "name": "Airsonic",
+  "description": "Java music streaming server for a shared music library.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkAirsonic",
+  "optionPath": "airsonic",
+  "page": "modules/airsonic/page.nix",
+  "dependencies": [],
+  "integration": ["media-stack"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Airsonic",
+      "hostName": "airsonic",
+      "protocol": "http",
+      "port": 4040,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

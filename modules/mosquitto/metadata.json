@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "mosquitto",
+  "name": "Mosquitto",
+  "description": "Provides a shared MQTT message broker.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkMosquitto",
+  "optionPath": "mosquitto",
+  "page": "modules/mosquitto/page.nix",
+  "dependencies": [],
+  "integration": [
+    "home-assistant",
+    "zigbee2mqtt",
+    "zwave-js-ui",
+    "frigate",
+    "esphome",
+    "node-red",
+    "evcc",
+    "ebusd"
+  ],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Mosquitto",
+      "hostName": "mosquitto",
+      "protocol": "tcp",
+      "port": 1883,
+      "expose": "local",
+      "authentication": "separate"
+    }
+  ]
+}

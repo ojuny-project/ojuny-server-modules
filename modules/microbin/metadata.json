@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "microbin",
+  "name": "MicroBin",
+  "description": "Hosts pastes and shared files with optional passwords.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkMicrobin",
+  "optionPath": "microbin",
+  "page": "modules/microbin/page.nix",
+  "dependencies": [],
+  "integration": ["privatebin", "yopass"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "MicroBin",
+      "hostName": "paste",
+      "protocol": "http",
+      "port": 8080,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

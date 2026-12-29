@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "yopass",
+  "name": "Yopass",
+  "description": "Client-side encrypted one-time secret sharing service.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkYopass",
+  "optionPath": "yopass",
+  "page": "modules/yopass/page.nix",
+  "dependencies": ["redis"],
+  "integration": ["privatebin", "microbin"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Yopass",
+      "hostName": "yopass",
+      "protocol": "http",
+      "port": 1337,
+      "expose": "proxy",
+      "authentication": "none"
+    }
+  ]
+}

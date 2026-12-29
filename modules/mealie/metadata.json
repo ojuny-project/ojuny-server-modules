@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "mealie",
+  "name": "Mealie",
+  "description": "Manages recipes and meal plans with PostgreSQL storage.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkMealie",
+  "optionPath": "mealie",
+  "page": "modules/mealie/page.nix",
+  "dependencies": ["postgresql"],
+  "integration": ["tandoor-recipes"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Mealie",
+      "hostName": "recipes",
+      "protocol": "http",
+      "port": 9000,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

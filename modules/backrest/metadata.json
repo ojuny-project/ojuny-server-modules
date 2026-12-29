@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "backrest",
+  "name": "Backrest",
+  "description": "Web UI and scheduler around restic repositories.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkBackrest",
+  "optionPath": "backrest",
+  "page": "modules/backrest/page.nix",
+  "dependencies": [],
+  "integration": ["restic-rest-server", { "anyOf": ["garage", "rustfs", "seaweedfs"] }],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Backrest",
+      "hostName": "backrest",
+      "protocol": "http",
+      "port": 9898,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

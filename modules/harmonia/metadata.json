@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "harmonia",
+  "name": "Harmonia",
+  "description": "Lightweight readonly Nix binary cache with optional signing keys.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkHarmonia",
+  "optionPath": "harmonia",
+  "page": "modules/harmonia/page.nix",
+  "dependencies": [],
+  "integration": [
+    {
+      "anyOf": ["garage", "rustfs", "seaweedfs"]
+    },
+    "monitoring"
+  ],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Harmonia",
+      "hostName": "harmonia",
+      "protocol": "http",
+      "port": 5000,
+      "expose": "proxy",
+      "authentication": "none"
+    }
+  ]
+}

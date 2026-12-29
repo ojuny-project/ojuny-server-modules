@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "terraria",
+  "name": "Terraria",
+  "description": "Dedicated Terraria game server with a direct game port.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkTerraria",
+  "optionPath": "terraria",
+  "page": "modules/terraria/page.nix",
+  "dependencies": [],
+  "integration": [],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Terraria",
+      "hostName": "terraria",
+      "protocol": "tcp",
+      "port": 7777,
+      "expose": "direct",
+      "authentication": "none"
+    }
+  ]
+}

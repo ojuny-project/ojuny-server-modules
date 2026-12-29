@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "cross-seed",
+  "name": "cross-seed",
+  "description": "Matches existing torrents against trackers and configured download clients.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkCrossSeed",
+  "optionPath": "cross_seed",
+  "page": "modules/cross-seed/page.nix",
+  "dependencies": [],
+  "integration": ["media-stack", "media-downloads"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "cross-seed",
+      "hostName": "cross-seed",
+      "protocol": "http",
+      "port": 2468,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

@@ -358,6 +358,37 @@ def check_page_paths(root: Path) -> list[str]:
     return errors
 
 
+def reference_entries(entries: object, identifier: str, field: str) -> tuple[list[str], list[str]]:
+    errors: list[str] = []
+    references: list[str] = []
+    if not isinstance(entries, list):
+        return references, [f"modules/{identifier}/metadata.json: {field} must be a list"]
+    for index, entry in enumerate(entries):
+        prefix = f"modules/{identifier}/metadata.json: {field}[{index}]"
+        if isinstance(entry, str):
+            if not isinstance(entry, str) or not entry:
+                errors.append(f"{prefix} must be a module reference")
+                continue
+            references.append(entry)
+            continue
+        if not isinstance(entry, dict):
+            errors.append(f"{prefix} must be a module reference or an object with anyOf")
+            continue
+        unknown = sorted(set(entry) - {"anyOf"})
+        if unknown:
+            errors.append(f"{prefix} has unknown field {unknown[0]}")
+        any_of = entry.get("anyOf")
+        if not isinstance(any_of, list) or not any_of:
+            errors.append(f"{prefix} anyOf must be a non-empty list")
+            continue
+        for reference in any_of:
+            if not isinstance(reference, str) or not reference:
+                errors.append(f"{prefix} anyOf entry must be a module reference")
+                continue
+            references.append(reference)
+    return references, errors
+
+
 def check_dependencies(root: Path) -> list[str]:
     errors: list[str] = []
     modules: dict[str, dict] = {}
@@ -373,10 +404,20 @@ def check_dependencies(root: Path) -> list[str]:
             modules[metadata["id"]] = metadata
     identifiers = set(modules)
     for identifier, metadata in modules.items():
-        references = list(metadata.get("dependencies", []))
-        references.extend(metadata.get("members", []))
+        dependency_refs, dependency_errors = reference_entries(
+            metadata.get("dependencies", []), identifier, "dependencies"
+        )
+        integration_refs, integration_errors = reference_entries(
+            metadata.get("integration", []), identifier, "integration"
+        )
+        errors.extend(dependency_errors)
+        errors.extend(integration_errors)
+        references = dependency_refs + integration_refs
+        references.extend(
+            member for member in metadata.get("members", []) if isinstance(member, str)
+        )
         for reference in references:
-            if not isinstance(reference, str) or ":" in reference:
+            if ":" in reference:
                 continue
             if reference not in identifiers:
                 errors.append(

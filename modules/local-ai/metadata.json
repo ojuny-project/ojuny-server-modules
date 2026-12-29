@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "local-ai",
+  "name": "LocalAI",
+  "description": "Package-only local AI API server with an OpenAI-compatible inference endpoint.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkLocalAi",
+  "optionPath": "local_ai",
+  "page": "modules/local-ai/page.nix",
+  "dependencies": [],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "integration": ["ollama", "open-webui", "librechat"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "LocalAI",
+      "hostName": "local-ai",
+      "protocol": "http",
+      "port": 8088,
+      "expose": "proxy",
+      "authentication": "none"
+    }
+  ]
+}

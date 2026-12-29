@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "plausible",
+  "name": "Plausible",
+  "description": "Lightweight privacy-focused web analytics with ClickHouse.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkPlausible",
+  "optionPath": "plausible",
+  "page": "modules/plausible/page.nix",
+  "dependencies": ["postgresql", "clickhouse"],
+  "integration": [],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Plausible",
+      "hostName": "plausible",
+      "protocol": "http",
+      "port": 8000,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

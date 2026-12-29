@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "domoticz",
+  "name": "Domoticz",
+  "description": "Lightweight home automation controller and dashboard.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkDomoticz",
+  "optionPath": "domoticz",
+  "page": "modules/domoticz/page.nix",
+  "dependencies": [],
+  "integration": ["mosquitto", "home-assistant"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Domoticz",
+      "hostName": "domoticz",
+      "protocol": "http",
+      "port": 8080,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

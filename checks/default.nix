@@ -95,6 +95,73 @@ let
     && rejectsServices [ (serviceEntry // { hostName = 42; }) ]
     && rejectsServices [ (serviceEntry // { hostName = "{instance}"; }) ];
 
+  dependencyValidationOk =
+    let
+      validatesDependencies =
+        dependencies:
+        metadata.validateFields {
+          source = "fixture-dependencies";
+          module = validRepository.modules.example // {
+            inherit dependencies;
+          };
+        } == [ ];
+      validatesIntegration =
+        integration:
+        metadata.validateFields {
+          source = "fixture-integration";
+          module = validRepository.modules.example // {
+            inherit integration;
+          };
+        } == [ ];
+      rejectsDependencies =
+        dependencies:
+        metadata.validateFields {
+          source = "fixture-dependencies";
+          module = validRepository.modules.example // {
+            inherit dependencies;
+          };
+        } != [ ];
+      rejectsIntegration =
+        integration:
+        metadata.validateFields {
+          source = "fixture-integration";
+          module = validRepository.modules.example // {
+            inherit integration;
+          };
+        } != [ ];
+    in
+    validatesDependencies [ "media" ]
+    && validatesDependencies [ { anyOf = [ "media" ]; } ]
+    && validatesIntegration [
+      "media"
+      {
+        anyOf = [
+          "other-repo:garage"
+          "other-repo:rustfs"
+        ];
+      }
+    ]
+    && rejectsDependencies "not-a-list"
+    && rejectsDependencies [ 42 ]
+    && rejectsDependencies [ { anyOf = [ ]; } ]
+    && rejectsDependencies [
+      {
+        anyOf = [
+          "media"
+          "media"
+        ];
+      }
+    ]
+    && rejectsDependencies [
+      {
+        anyOf = [ "media" ];
+        colour = "red";
+      }
+    ]
+    && rejectsDependencies [ { anyOf = "media"; } ]
+    && rejectsDependencies [ { anyOf = [ 42 ]; } ]
+    && rejectsIntegration [ { anyOf = [ ]; } ];
+
   valid = mkRepositoryLibrary.mkRepository {
     name = "fixture";
     url = "github:example/fixture";
@@ -365,6 +432,38 @@ let
 
   manifestString = builtins.toJSON manifest;
 
+  anyOfDependencies = [
+    {
+      anyOf = [
+        "media"
+        "example"
+      ];
+    }
+  ];
+
+  manifestAnyOf = manifestLibrary.mkManifest {
+    apiVersion = 1;
+    baseContractVersion = 1;
+    duplicatePolicy = "priority";
+    serverHost = "fixture.lan";
+    repositories = manifest.repositories;
+    modules = [
+      {
+        repo = "fixture";
+        module = validRepository.modules.example // {
+          dependencies = anyOfDependencies;
+          integration = [ "media" ];
+        };
+      }
+    ];
+  };
+
+  manifestAnyOfOk =
+    let
+      record = builtins.head manifestAnyOf.modules;
+    in
+    record.dependencies == anyOfDependencies && record.integration == [ "media" ];
+
   isStorePath = value: builtins.isString value && lib.hasPrefix builtins.storeDir value;
 
   manifestOk =
@@ -400,9 +499,11 @@ let
         "backendVersion"
         "kind"
         "dependencies"
+        "integration"
         "requiresRepositories"
         "services"
       ]
+      && builtins.isList module.integration
       && builtins.isList module.services
       && (
         if module.kind == "meta" then
@@ -499,6 +600,7 @@ in
     && badMetadataRejected
     && badDependencyRejected
     && servicesValidationOk
+    && dependencyValidationOk
   );
 
   annotations = pythonCheck "annotations" [ "annotations" ] root;
@@ -591,6 +693,24 @@ in
       mkRepositoryLibrary.mkRepository {
         name = "fixture";
         url = "github:example/fixture";
+        modules = modulesWith "example" {
+          dependencies = [ { anyOf = [ "missing-provider" ]; } ];
+        };
+      }
+    )
+    && rejects (
+      mkRepositoryLibrary.mkRepository {
+        name = "fixture";
+        url = "github:example/fixture";
+        modules = modulesWith "example" {
+          integration = [ { anyOf = [ "missing-provider" ]; } ];
+        };
+      }
+    )
+    && rejects (
+      mkRepositoryLibrary.mkRepository {
+        name = "fixture";
+        url = "github:example/fixture";
         modules = modulesWith "example" { requiresRepositories = [ "Not_A_Repo" ]; };
       }
     )
@@ -645,7 +765,7 @@ in
     })
   );
 
-  manifest-schema = pass "manifest-schema" manifestOk;
+  manifest-schema = pass "manifest-schema" (manifestOk && manifestAnyOfOk);
 
   locked-url =
     pkgs.runCommand "check-locked-url"

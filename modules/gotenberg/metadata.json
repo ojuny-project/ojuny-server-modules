@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "gotenberg",
+  "name": "Gotenberg",
+  "description": "Stateless document-to-PDF conversion API.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkGotenberg",
+  "optionPath": "gotenberg",
+  "page": "modules/gotenberg/page.nix",
+  "dependencies": [],
+  "integration": ["paperless", "stirling-pdf"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Gotenberg",
+      "hostName": "gotenberg",
+      "protocol": "http",
+      "port": 3001,
+      "expose": "proxy",
+      "authentication": "none"
+    }
+  ]
+}

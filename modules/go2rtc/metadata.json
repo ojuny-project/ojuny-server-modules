@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "go2rtc",
+  "name": "go2rtc",
+  "description": "RTSP and WebRTC camera stream gateway.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkGo2rtc",
+  "optionPath": "go2rtc",
+  "page": "modules/go2rtc/page.nix",
+  "dependencies": [],
+  "integration": ["frigate", "home-assistant"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "go2rtc",
+      "hostName": "go2rtc",
+      "protocol": "http",
+      "port": 1984,
+      "expose": "proxy",
+      "authentication": "none"
+    }
+  ]
+}

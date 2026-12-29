@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "fluidd",
+  "name": "Fluidd",
+  "description": "Alternative Klipper control web interface.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkFluidd",
+  "optionPath": "fluidd",
+  "page": "modules/fluidd/page.nix",
+  "dependencies": ["moonraker"],
+  "integration": ["klipper", "spoolman"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Fluidd",
+      "hostName": "fluidd",
+      "protocol": "http",
+      "port": 8093,
+      "expose": "proxy",
+      "authentication": "none"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "gitlab",
+  "name": "GitLab",
+  "description": "Heavy GitLab server with integrated registry and CI surface.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkGitlab",
+  "optionPath": "gitlab",
+  "page": "modules/gitlab/page.nix",
+  "dependencies": ["postgresql", "redis"],
+  "integration": ["gitlab-runner", { "anyOf": ["garage", "rustfs", "seaweedfs"] }],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "GitLab",
+      "hostName": "gitlab",
+      "protocol": "http",
+      "port": 8097,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

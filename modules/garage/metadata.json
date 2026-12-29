@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "garage",
+  "name": "Garage",
+  "description": "Shared S3-compatible object store for module dependencies.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkGarage",
+  "optionPath": "garage",
+  "page": "modules/garage/page.nix",
+  "dependencies": [],
+  "integration": ["immich", "ente", "outline", "paperless", "attic", "backrest", "nextcloud"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Garage",
+      "hostName": null,
+      "protocol": "http",
+      "port": 3900,
+      "expose": "local",
+      "authentication": "separate"
+    }
+  ]
+}

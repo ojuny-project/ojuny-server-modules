@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "open-webui",
+  "name": "Open WebUI",
+  "description": "Browser interface for Ollama and compatible LLM APIs.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkOpenWebui",
+  "optionPath": "open_webui",
+  "page": "modules/open-webui/page.nix",
+  "dependencies": ["ollama"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "integration": ["librechat", "local-ai"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Open WebUI",
+      "hostName": "open-webui",
+      "protocol": "http",
+      "port": 3080,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

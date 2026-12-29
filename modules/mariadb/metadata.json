@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "mariadb",
+  "name": "MariaDB",
+  "description": "Shared MariaDB database host for modules that require a MariaDB backend.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkMariadb",
+  "optionPath": "mariadb",
+  "page": "modules/mariadb/page.nix",
+  "dependencies": [],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "integration": ["firefly-iii", "bookstack", "photoprism", "seafile", "grocy"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "MariaDB",
+      "hostName": null,
+      "protocol": "tcp",
+      "port": 3306,
+      "expose": "local",
+      "authentication": "separate"
+    }
+  ]
+}

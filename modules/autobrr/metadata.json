@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "autobrr",
+  "name": "Autobrr",
+  "description": "Watches announce feeds and triggers downloads in existing clients.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkAutobrr",
+  "optionPath": "autobrr",
+  "page": "modules/autobrr/page.nix",
+  "dependencies": [],
+  "integration": ["media-stack", "media-downloads"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Autobrr",
+      "hostName": "autobrr",
+      "protocol": "http",
+      "port": 7474,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "mongodb",
+  "name": "MongoDB",
+  "description": "Hosts a shared MongoDB document database.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkMongodb",
+  "optionPath": "mongodb",
+  "page": "modules/mongodb/page.nix",
+  "dependencies": [],
+  "integration": ["graylog", "librechat"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "MongoDB",
+      "hostName": "mongodb",
+      "protocol": "tcp",
+      "port": 27017,
+      "expose": "local",
+      "authentication": "separate"
+    }
+  ]
+}

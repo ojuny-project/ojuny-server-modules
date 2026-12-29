@@ -46,6 +46,56 @@ def require(condition: bool, message: str) -> None:
         fail(message)
 
 
+def validate_reference_entries(
+    metadata: dict, field: str, source: str, required: bool
+) -> list:
+    if field not in metadata:
+        require(not required, f"{source}: missing field {field}")
+        return []
+    entries = metadata[field]
+    require(isinstance(entries, list), f"{source}: {field} must be a list")
+    for index, entry in enumerate(entries):
+        if isinstance(entry, str):
+            require(
+                REFERENCE.match(entry) is not None,
+                f"{source}: invalid {field} entry {entry}",
+            )
+            continue
+        require(
+            isinstance(entry, dict),
+            f"{source}: {field}[{index}] must be a module reference or an object with anyOf",
+        )
+        require(
+            set(entry) == {"anyOf"},
+            f"{source}: {field}[{index}] must contain only anyOf",
+        )
+        any_of = entry.get("anyOf")
+        require(
+            isinstance(any_of, list) and len(any_of) > 0,
+            f"{source}: {field}[{index}] anyOf must be a non-empty list",
+        )
+        for reference in any_of:
+            require(
+                isinstance(reference, str) and REFERENCE.match(reference) is not None,
+                f"{source}: {field}[{index}] anyOf entry {reference} is not a module reference",
+            )
+        require(
+            len(set(any_of)) == len(any_of),
+            f"{source}: {field}[{index}] anyOf must not contain duplicates",
+        )
+    return entries
+
+
+def format_reference_entries(entries: list) -> str:
+    parts: list[str] = []
+    for entry in entries:
+        if isinstance(entry, str):
+            parts.append(entry)
+        else:
+            parts.append("any-of(" + ", ".join(entry["anyOf"]) + ")")
+    return ", ".join(parts) or "-"
+
+
 def load_module(root: Path, directory: str) -> dict:
     path = root / "modules" / directory / "metadata.json"
     source = f"modules/{directory}/metadata.json"
@@ -81,13 +131,8 @@ def load_module(root: Path, directory: str) -> dict:
             f"{source}: {field} must be a positive integer",
         )
     require(metadata["kind"] in KINDS, f"{source}: kind must be one of {', '.join(KINDS)}")
-    require(
-        isinstance(metadata["dependencies"], list)
-        and all(isinstance(entry, str) for entry in metadata["dependencies"]),
-        f"{source}: dependencies must be a list of strings",
-    )
-    for entry in metadata["dependencies"]:
-        require(REFERENCE.match(entry) is not None, f"{source}: invalid dependency {entry}")
+    validate_reference_entries(metadata, "dependencies", source, required=True)
+    validate_reference_entries(metadata, "integration", source, required=False)
     require(
         isinstance(metadata["requiresRepositories"], list)
         and all(isinstance(entry, str) for entry in metadata["requiresRepositories"]),
@@ -166,20 +211,22 @@ def render(modules: list[dict]) -> str:
         return "\n".join(lines)
 
     lines += [
-        "| ID | Name | Kind | Version | Backend version | Dependencies | Required repositories |",
-        "| --- | --- | --- | --- | --- | --- | --- |",
+        "| ID | Name | Kind | Version | Backend version | Dependencies | Integration | Required repositories |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
     for module in sorted(modules, key=lambda entry: entry["id"]):
-        dependencies = ", ".join(module["dependencies"]) or "-"
+        dependencies = format_reference_entries(module["dependencies"])
+        integration = format_reference_entries(module.get("integration", []))
         repositories = ", ".join(module["requiresRepositories"]) or "-"
         lines.append(
-            "| `{id}` | {name} | {kind} | {version} | {backend} | {dependencies} | {repositories} |".format(
+            "| `{id}` | {name} | {kind} | {version} | {backend} | {dependencies} | {integration} | {repositories} |".format(
                 id=module["id"],
                 name=cell(module["name"]),
                 kind=module["kind"],
                 version=module["version"],
                 backend=module["backendVersion"],
                 dependencies=cell(dependencies),
+                integration=cell(integration),
                 repositories=cell(repositories),
             )
         )

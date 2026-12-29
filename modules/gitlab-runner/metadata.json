@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "gitlab-runner",
+  "name": "GitLab Runner",
+  "description": "Runner for GitLab CI jobs.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkGitlabRunner",
+  "optionPath": "gitlab_runner",
+  "page": "modules/gitlab-runner/page.nix",
+  "dependencies": ["gitlab"],
+  "integration": [],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "GitLab Runner",
+      "hostName": null,
+      "protocol": "tcp",
+      "port": 0,
+      "expose": "local",
+      "authentication": "separate"
+    }
+  ]
+}

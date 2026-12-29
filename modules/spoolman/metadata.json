@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "spoolman",
+  "name": "Spoolman",
+  "description": "Filament spool inventory and usage tracker for 3D printing.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkSpoolman",
+  "optionPath": "spoolman",
+  "page": "modules/spoolman/page.nix",
+  "dependencies": [],
+  "integration": ["moonraker", "klipper"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Spoolman",
+      "hostName": "spoolman",
+      "protocol": "http",
+      "port": 7912,
+      "expose": "proxy",
+      "authentication": "none"
+    }
+  ]
+}

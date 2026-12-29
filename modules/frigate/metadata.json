@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "frigate",
+  "name": "Frigate",
+  "description": "Camera recording and object detection NVR.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkFrigate",
+  "optionPath": "frigate",
+  "page": "modules/frigate/page.nix",
+  "dependencies": ["mosquitto"],
+  "integration": ["go2rtc", "home-assistant"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Frigate",
+      "hostName": "frigate",
+      "protocol": "http",
+      "port": 8971,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

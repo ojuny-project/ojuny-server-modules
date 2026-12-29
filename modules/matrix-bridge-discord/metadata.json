@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "matrix-bridge-discord",
+  "name": "Matrix Discord bridge",
+  "description": "Bridges Discord conversations and Matrix rooms.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkMatrixBridgeDiscord",
+  "optionPath": "matrix_bridge_discord",
+  "page": "modules/matrix-bridge-discord/page.nix",
+  "dependencies": ["matrix-synapse"],
+  "integration": ["element-web"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Matrix Discord bridge",
+      "hostName": "matrix-bridge-discord",
+      "protocol": "tcp",
+      "port": 29334,
+      "expose": "local",
+      "authentication": "none"
+    }
+  ]
+}

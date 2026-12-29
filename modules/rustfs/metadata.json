@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "rustfs",
+  "name": "RustFS",
+  "description": "Alternative S3 object store with built-in console.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkRustfs",
+  "optionPath": "rustfs",
+  "page": "modules/rustfs/page.nix",
+  "dependencies": [],
+  "integration": ["immich", "ente", "outline", "paperless", "attic", "backrest", "nextcloud"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "RustFS console",
+      "hostName": "s3",
+      "protocol": "http",
+      "port": 9001,
+      "expose": "proxy",
+      "authentication": "separate"
+    },
+    {
+      "name": "RustFS S3 API",
+      "hostName": null,
+      "protocol": "http",
+      "port": 9000,
+      "expose": "local",
+      "authentication": "separate"
+    }
+  ]
+}

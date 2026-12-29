@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "healthchecks",
+  "name": "Healthchecks",
+  "description": "Monitors scheduled jobs and dead-man pings with alerts.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkHealthchecks",
+  "optionPath": "healthchecks",
+  "page": "modules/healthchecks/page.nix",
+  "dependencies": ["postgresql"],
+  "integration": ["ntfy-sh", "gotify"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Healthchecks",
+      "hostName": "healthchecks",
+      "protocol": "http",
+      "port": 8000,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

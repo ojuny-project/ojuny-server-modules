@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "ghostfolio",
+  "name": "Ghostfolio",
+  "description": "Privacy-focused investment and portfolio tracker.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkGhostfolio",
+  "optionPath": "ghostfolio",
+  "page": "modules/ghostfolio/page.nix",
+  "dependencies": ["postgresql", "redis"],
+  "integration": [],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Ghostfolio",
+      "hostName": "ghostfolio",
+      "protocol": "http",
+      "port": 3333,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

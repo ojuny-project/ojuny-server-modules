@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "qdrant",
+  "name": "Qdrant",
+  "description": "Vector search database for AI/RAG workloads.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkQdrant",
+  "optionPath": "qdrant",
+  "page": "modules/qdrant/page.nix",
+  "dependencies": [],
+  "integration": ["ollama", "open-webui", "local-ai"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Qdrant",
+      "hostName": null,
+      "protocol": "http",
+      "port": 6333,
+      "expose": "local",
+      "authentication": "none"
+    }
+  ]
+}

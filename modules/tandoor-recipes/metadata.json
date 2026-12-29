@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "tandoor-recipes",
+  "name": "Tandoor Recipes",
+  "description": "Recipe manager and meal planner backed by PostgreSQL.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkTandoorRecipes",
+  "optionPath": "tandoor_recipes",
+  "page": "modules/tandoor-recipes/page.nix",
+  "dependencies": ["postgresql"],
+  "integration": ["mealie"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Tandoor Recipes",
+      "hostName": "tandoor",
+      "protocol": "http",
+      "port": 8086,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

@@ -28,6 +28,7 @@ EXIT_MANIFEST = 10
 
 REPO_RE = re.compile(r"^[a-z][a-z0-9_-]*$")
 MODULE_RE = re.compile(r"^[a-z][a-z0-9-]*$")
+REFERENCE_RE = re.compile(r"^([a-z][a-z0-9_-]*:)?[a-z][a-z0-9-]*$")
 OPTION_RE = re.compile(r"^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$")
 INSTANCE_RE = re.compile(r"^[a-z][a-z0-9_]*$")
 HEADER_RE = re.compile(
@@ -45,6 +46,13 @@ class CliError(Exception):
         super().__init__(message)
         self.code = code
         self.message = message
+
+
+class DependencyCycle(CliError):
+    pass
+
+
+DependencyEntry = str | dict[str, list[str]]
 
 
 @dataclass
@@ -93,7 +101,8 @@ class Module:
     option_path: str | None
     page: str | None
     factory: str | None
-    dependencies: list[str]
+    dependencies: list[DependencyEntry]
+    integration: list[DependencyEntry]
     requires_repositories: list[str]
     reusable: bool
     default_instance: str | None
@@ -121,6 +130,49 @@ class Module:
             if not isinstance(value, list) or any(not isinstance(item, str) for item in value):
                 raise CliError(EXIT_MANIFEST, f"module field {key} must be a list of strings")
             return value
+
+        def reference_list(key: str, required: bool = False) -> list[DependencyEntry]:
+            if key in data:
+                value = data[key]
+            elif required:
+                raise CliError(EXIT_MANIFEST, f"module field {key} is required")
+            else:
+                value = []
+            if not isinstance(value, list):
+                raise CliError(EXIT_MANIFEST, f"module field {key} must be a list")
+            entries: list[DependencyEntry] = []
+            for index, entry in enumerate(value):
+                prefix = f"module field {key}[{index}]"
+                if isinstance(entry, str):
+                    if not REFERENCE_RE.match(entry):
+                        raise CliError(EXIT_MANIFEST, f"{prefix} must be a valid module reference")
+                    entries.append(entry)
+                elif isinstance(entry, dict):
+                    unknown = sorted(set(entry) - {"anyOf"})
+                    if unknown:
+                        raise CliError(EXIT_MANIFEST, f"{prefix} has unknown field {unknown[0]}")
+                    if "anyOf" not in entry:
+                        raise CliError(EXIT_MANIFEST, f"{prefix} is missing field anyOf")
+                    any_of = entry["anyOf"]
+                    if not isinstance(any_of, list) or not any_of:
+                        raise CliError(EXIT_MANIFEST, f"{prefix} anyOf must be a non-empty list")
+                    references: list[str] = []
+                    for reference in any_of:
+                        if not isinstance(reference, str) or not REFERENCE_RE.match(reference):
+                            raise CliError(
+                                EXIT_MANIFEST,
+                                f"{prefix} anyOf entry must be a valid module reference",
+                            )
+                        references.append(reference)
+                    if len(set(references)) != len(references):
+                        raise CliError(EXIT_MANIFEST, f"{prefix} anyOf must not contain duplicate references")
+                    entries.append({"anyOf": references})
+                else:
+                    raise CliError(
+                        EXIT_MANIFEST,
+                        f"{prefix} must be a module reference or an object with anyOf",
+                    )
+            return entries
 
         def service_list(key: str) -> list[dict[str, Any]]:
             value = data.get(key, [])
@@ -236,7 +288,8 @@ class Module:
             option_path=option_path,
             page=page,
             factory=factory,
-            dependencies=string_list("dependencies"),
+            dependencies=reference_list("dependencies", required=True),
+            integration=reference_list("integration"),
             requires_repositories=string_list("requiresRepositories"),
             reusable=reusable,
             default_instance=default_instance,
@@ -499,30 +552,50 @@ def resolve_one(manifest: Manifest, repo: str, module_id: str, enabled_only: boo
     return result
 
 
-def dependency_targets(manifest: Manifest, module: Module) -> list[tuple[str, str]]:
-    targets: list[tuple[str, str]] = []
-    for dependency in module.dependencies:
-        if ":" in dependency:
-            repo, module_id = dependency.split(":", 1)
-            if not repo or not module_id:
-                raise CliError(EXIT_VALIDATION, f"invalid dependency on {module.repo}:{module.id}: {dependency}")
-            targets.append((repo, module_id))
-        else:
-            targets.append((module.repo, dependency))
-    return targets
+def split_reference(reference: str, default_repo: str, owner: Module | None = None) -> tuple[str, str]:
+    if not REFERENCE_RE.match(reference):
+        context = f" on {owner.repo}:{owner.id}" if owner is not None else ""
+        raise CliError(EXIT_VALIDATION, f"invalid module reference{context}: {reference}")
+    if ":" in reference:
+        repo, module_id = reference.split(":", 1)
+        return repo, module_id
+    return default_repo, reference
+
+
+def dependency_groups(module: Module) -> list[list[str]]:
+    groups: list[list[str]] = []
+    for entry in module.dependencies:
+        groups.append([entry] if isinstance(entry, str) else list(entry["anyOf"]))
+    return groups
 
 
 def member_targets(manifest: Manifest, module: Module) -> list[tuple[str, str]]:
-    targets: list[tuple[str, str]] = []
-    for member in module.members:
-        if ":" in member:
-            repo, module_id = member.split(":", 1)
-            if not repo or not module_id:
-                raise CliError(EXIT_VALIDATION, f"invalid member on {module.repo}:{module.id}: {member}")
-            targets.append((repo, module_id))
-        else:
-            targets.append((module.repo, member))
-    return targets
+    return [split_reference(member, module.repo, module) for member in module.members]
+
+
+def resolved_dependency_groups(manifest: Manifest, module: Module) -> list[list[Resolved]]:
+    groups: list[list[Resolved]] = []
+    for references in dependency_groups(module):
+        candidates: list[Resolved] = []
+        last_error: CliError | None = None
+        for reference in references:
+            repo, module_id = split_reference(reference, module.repo, module)
+            try:
+                candidate = resolve_one(manifest, repo, module_id)
+                validate_instance(candidate.module, None)
+                candidates.append(candidate)
+            except CliError as error:
+                last_error = error
+        if not candidates:
+            if len(references) == 1 and last_error is not None:
+                raise last_error
+            joined = ", ".join(references)
+            raise CliError(
+                EXIT_MISSING,
+                f"module {module.repo}:{module.id} dependency any-of({joined}) has no available provider",
+            )
+        groups.append(candidates)
+    return groups
 
 
 def check_required_repositories(manifest: Manifest, module: Module) -> None:
@@ -646,38 +719,78 @@ def ensure_dependencies(
     flake: Path,
     resolved: Resolved,
     visited: set[tuple[str, str]] | None = None,
+    installed_names: set[str] | None = None,
 ) -> None:
     visited = visited or set()
     key = (resolved.module.repo, resolved.module.id)
     if key in visited:
-        raise CliError(EXIT_VALIDATION, f"dependency cycle at {key[0]}:{key[1]}")
+        raise DependencyCycle(EXIT_VALIDATION, f"dependency cycle at {key[0]}:{key[1]}")
+    visited = set(visited)
     visited.add(key)
-    for repo, module_id in dependency_targets(manifest, resolved.module):
-        dependency = resolve_one(manifest, repo, module_id)
-        validate_instance(dependency.module, None)
-        ensure_dependencies(manifest, flake, dependency, visited)
-        path = page_path(flake, dependency, None)
+    if installed_names is None:
+        installed, _ = scan_installed(flake)
+        installed_names = {page.name for page in installed}
+    for candidates in resolved_dependency_groups(manifest, resolved.module):
+        ordered = sorted(
+            candidates,
+            key=lambda candidate: 0 if candidate.full_name(None) in installed_names else 1,
+        )
+        chosen: Resolved | None = None
+        for candidate in ordered:
+            if (candidate.module.repo, candidate.module.id) in visited:
+                continue
+            try:
+                ensure_dependencies(manifest, flake, candidate, visited, installed_names)
+            except DependencyCycle:
+                continue
+            chosen = candidate
+            break
+        if chosen is None:
+            names = ", ".join(candidate.module.id for candidate in candidates)
+            raise CliError(
+                EXIT_VALIDATION,
+                f"dependency cycle at {key[0]}:{key[1]} through {names}",
+            )
+        path = page_path(flake, chosen, None)
         existing = read_installed(path)
         if existing is None:
-            install_page(manifest, flake, dependency, None, reinstall=False, quiet=True)
-        elif existing.backend_version != dependency.module.backend_version:
+            install_page(manifest, flake, chosen, None, reinstall=False, quiet=True)
+            installed_names.add(path.stem)
+        elif existing.backend_version != chosen.module.backend_version:
             raise CliError(
                 EXIT_STALE,
-                f"dependency {path.name} is at backend version {existing.backend_version}, expected {dependency.module.backend_version}; reinstall it first",
+                f"dependency {path.name} is at backend version {existing.backend_version}, expected {chosen.module.backend_version}; reinstall it first",
             )
-    visited.remove(key)
 
 
 def dependents(manifest: Manifest, installed: list[Installed], target: Module) -> list[Installed]:
     result: list[Installed] = []
     target_key = (target.repo, target.id)
+    installed_names = {page.name for page in installed}
     for page in installed:
         try:
             module = manifest.module(page.repo, page.module_id)
         except CliError:
             continue
-        for repo, module_id in dependency_targets(manifest, module):
-            if (repo, module_id) == target_key:
+        for references in dependency_groups(module):
+            keys = [split_reference(reference, module.repo, module) for reference in references]
+            if target_key not in keys:
+                continue
+            if len(keys) == 1:
+                result.append(page)
+                break
+            other_installed = False
+            for repo, module_id in keys:
+                if (repo, module_id) == target_key:
+                    continue
+                try:
+                    other = resolve_one(manifest, repo, module_id)
+                except CliError:
+                    continue
+                if other.full_name(None) in installed_names:
+                    other_installed = True
+                    break
+            if not other_installed:
                 result.append(page)
                 break
     return result
@@ -817,6 +930,7 @@ def module_record(manifest: Manifest, resolved: Resolved, installed: dict[str, I
         "input": repository.input,
         "rev": repository.rev,
         "dependencies": module.dependencies,
+        "integration": module.integration,
         "requiresRepositories": module.requires_repositories,
         "services": module.services,
         "installed": page is not None,
@@ -992,27 +1106,54 @@ def command_check(args: argparse.Namespace, manifest: Manifest) -> int:
                     "message": str(error.message),
                 }
             )
-        try:
-            for repo, module_id in dependency_targets(manifest, module):
-                dependency = resolve_one(manifest, repo, module_id)
-                expected = dependency.full_name(None)
-                if expected not in installed_names:
+        for references in dependency_groups(module):
+            candidates: list[tuple[Resolved, str, str]] = []
+            last_error: CliError | None = None
+            for reference in references:
+                repo, module_id = split_reference(reference, module.repo, module)
+                try:
+                    dependency = resolve_one(manifest, repo, module_id)
+                except CliError as error:
+                    last_error = error
+                    continue
+                candidates.append((dependency, repo, module_id))
+            if any(dependency.full_name(None) in installed_names for dependency, _, _ in candidates):
+                continue
+            if not candidates:
+                if len(references) == 1 and last_error is not None:
                     reports.append(
                         {
                             "severity": "error",
                             "code": "missing-dependency",
                             "path": str(page.path),
-                            "message": f"missing dependency page: {expected}",
-                            "command": f"server-modules install {repo}:{module_id} --yes",
+                            "message": str(last_error.message),
                         }
                     )
-        except CliError as error:
+                else:
+                    joined = ", ".join(references)
+                    reports.append(
+                        {
+                            "severity": "error",
+                            "code": "missing-dependency",
+                            "path": str(page.path),
+                            "message": f"module {module.repo}:{module.id} dependency any-of({joined}) has no available provider",
+                        }
+                    )
+                continue
+            expected = ", ".join(dependency.full_name(None) for dependency, _, _ in candidates)
+            message = (
+                f"missing dependency page: {expected}"
+                if len(candidates) == 1
+                else f"missing dependency page for any of: {expected}"
+            )
+            first_dependency, first_repo, first_id = candidates[0]
             reports.append(
                 {
                     "severity": "error",
                     "code": "missing-dependency",
                     "path": str(page.path),
-                    "message": str(error.message),
+                    "message": message,
+                    "command": f"server-modules install {first_repo}:{first_id} --yes",
                 }
             )
         for repo_name in module.requires_repositories:
@@ -1154,6 +1295,7 @@ def command_new(args: argparse.Namespace) -> int:
             "kind": "meta",
             "members": [],
             "dependencies": [],
+            "integration": [],
             "requiresRepositories": [],
         }
         readme = f"""# {name}
@@ -1208,6 +1350,7 @@ Document what the bundle does not cover.
         "optionPath": option_path,
         "page": f"modules/{module_id}/page.nix",
         "dependencies": [],
+        "integration": [],
         "requiresRepositories": [],
         "reusable": reusable,
         "defaultInstance": "default" if reusable else None,

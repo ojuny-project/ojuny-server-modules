@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "matrix-bridge-signal",
+  "name": "Matrix Signal bridge",
+  "description": "Bridges Signal conversations and Matrix rooms.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkMatrixBridgeSignal",
+  "optionPath": "matrix_bridge_signal",
+  "page": "modules/matrix-bridge-signal/page.nix",
+  "dependencies": ["matrix-synapse"],
+  "integration": ["element-web"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Matrix Signal bridge",
+      "hostName": "matrix-bridge-signal",
+      "protocol": "tcp",
+      "port": 29328,
+      "expose": "local",
+      "authentication": "none"
+    }
+  ]
+}

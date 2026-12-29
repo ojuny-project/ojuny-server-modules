@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "photoprism",
+  "name": "PhotoPrism",
+  "description": "Alternative AI-assisted photo management server.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkPhotoprism",
+  "optionPath": "photoprism",
+  "page": "modules/photoprism/page.nix",
+  "dependencies": [],
+  "integration": ["mariadb", { "anyOf": ["garage", "rustfs", "seaweedfs"] }],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "PhotoPrism",
+      "hostName": "photos",
+      "protocol": "http",
+      "port": 2342,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

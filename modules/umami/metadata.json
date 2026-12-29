@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "umami",
+  "name": "Umami",
+  "description": "Lightweight privacy-friendly web analytics.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkUmami",
+  "optionPath": "umami",
+  "page": "modules/umami/page.nix",
+  "dependencies": ["postgresql"],
+  "integration": ["plausible", "goatcounter"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Umami",
+      "hostName": "umami",
+      "protocol": "http",
+      "port": 3005,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

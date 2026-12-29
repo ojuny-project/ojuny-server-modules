@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "forgejo-runner",
+  "name": "Forgejo Actions Runner",
+  "description": "CI runner for Forgejo Actions with Docker or host executors.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkForgejoRunner",
+  "optionPath": "forgejo_runner",
+  "page": "modules/forgejo-runner/page.nix",
+  "dependencies": ["forgejo"],
+  "integration": ["woodpecker-server"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Forgejo Actions Runner",
+      "hostName": null,
+      "protocol": "tcp",
+      "port": 0,
+      "expose": "local",
+      "authentication": "separate"
+    }
+  ]
+}

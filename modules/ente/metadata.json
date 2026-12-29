@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "ente",
+  "name": "Ente",
+  "description": "End-to-end encrypted photo backup and gallery stack.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkEnte",
+  "optionPath": "ente",
+  "page": "modules/ente/page.nix",
+  "dependencies": ["postgresql"],
+  "integration": [{ "anyOf": ["garage", "rustfs", "seaweedfs"] }],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Ente",
+      "hostName": "ente",
+      "protocol": "http",
+      "port": 3000,
+      "expose": "proxy",
+      "authentication": "separate"
+    },
+    {
+      "name": "Ente API",
+      "hostName": "ente-api",
+      "protocol": "http",
+      "port": 8080,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "forgejo",
+  "name": "Forgejo",
+  "description": "Forgejo Git hosting with packages, registries, and actions support.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkForgejo",
+  "optionPath": "forgejo",
+  "page": "modules/forgejo/page.nix",
+  "dependencies": ["postgresql"],
+  "integration": ["forgejo-runner", "woodpecker-server", "authelia", "keycloak"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Forgejo",
+      "hostName": "forgejo",
+      "protocol": "http",
+      "port": 3001,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "cryptpad",
+  "name": "CryptPad",
+  "description": "Encrypted collaborative documents with HTTPS and websocket support.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkCryptpad",
+  "optionPath": "cryptpad",
+  "page": "modules/cryptpad/page.nix",
+  "dependencies": [],
+  "integration": ["hedgedoc"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "CryptPad",
+      "hostName": "cryptpad",
+      "protocol": "http",
+      "port": 3000,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

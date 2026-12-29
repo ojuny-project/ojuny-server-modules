@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "buildbot-master",
+  "name": "Buildbot master",
+  "description": "Python CI controller with web UI and worker coordination.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkBuildbotMaster",
+  "optionPath": "buildbot_master",
+  "page": "modules/buildbot-master/page.nix",
+  "dependencies": ["postgresql"],
+  "integration": ["forgejo", "gitea"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Buildbot",
+      "hostName": "buildbot",
+      "protocol": "http",
+      "port": 8010,
+      "expose": "proxy",
+      "authentication": "none"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "alerta",
+  "name": "Alerta",
+  "description": "Alert management UI and API with database-backed history.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkAlerta",
+  "optionPath": "alerta",
+  "page": "modules/alerta/page.nix",
+  "dependencies": ["postgresql"],
+  "integration": ["alertmanager", "karma"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Alerta",
+      "hostName": "alerta",
+      "protocol": "http",
+      "port": 5000,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

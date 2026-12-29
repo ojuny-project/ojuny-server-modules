@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "redis",
+  "name": "Redis",
+  "description": "Shared cache and queue host with optional Valkey package override.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkRedis",
+  "optionPath": "redis",
+  "page": "modules/redis/page.nix",
+  "dependencies": [],
+  "integration": [
+    "immich",
+    "nextcloud",
+    "outline",
+    "authelia",
+    "kener",
+    "healthchecks",
+    "paperless",
+    "yopass",
+    "matrix-synapse",
+    "plausible",
+    "ghostfolio",
+    "netbird"
+  ],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Redis",
+      "hostName": null,
+      "protocol": "tcp",
+      "port": 6379,
+      "expose": "local",
+      "authentication": "separate"
+    }
+  ]
+}

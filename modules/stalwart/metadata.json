@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "stalwart",
+  "name": "Stalwart",
+  "description": "All-in-one mail and collaboration server with JMAP and web admin.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkStalwart",
+  "optionPath": "stalwart",
+  "page": "modules/stalwart/page.nix",
+  "dependencies": [],
+  "integration": ["dovecot", "postfix", "maddy"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Stalwart",
+      "hostName": "stalwart",
+      "protocol": "http",
+      "port": 8084,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

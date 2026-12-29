@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "meilisearch",
+  "name": "Meilisearch",
+  "description": "Provides shared full-text search for applications.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkMeilisearch",
+  "optionPath": "meilisearch",
+  "page": "modules/meilisearch/page.nix",
+  "dependencies": [],
+  "integration": ["karakeep", "librechat", "typesense"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Meilisearch",
+      "hostName": "meilisearch",
+      "protocol": "http",
+      "port": 7700,
+      "expose": "local",
+      "authentication": "separate"
+    }
+  ]
+}

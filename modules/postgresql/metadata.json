@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "postgresql",
+  "name": "PostgreSQL",
+  "description": "Shared PostgreSQL database host for module dependencies.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkPostgresql",
+  "optionPath": "postgresql",
+  "page": "modules/postgresql/page.nix",
+  "dependencies": [],
+  "integration": [
+    "immich",
+    "paperless",
+    "outline",
+    "keycloak",
+    "headscale",
+    "plausible",
+    "firefly-iii"
+  ],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "PostgreSQL",
+      "hostName": null,
+      "protocol": "tcp",
+      "port": 5432,
+      "expose": "local",
+      "authentication": "separate"
+    }
+  ]
+}

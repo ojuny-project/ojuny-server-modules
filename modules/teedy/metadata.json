@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "teedy",
+  "name": "Teedy",
+  "description": "OCI-based document management system alternative to Paperless.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkTeedy",
+  "optionPath": "teedy",
+  "page": "modules/teedy/page.nix",
+  "dependencies": ["postgresql"],
+  "integration": ["docspell", "paperless"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Teedy",
+      "hostName": "teedy",
+      "protocol": "http",
+      "port": 8087,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

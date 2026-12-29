@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "woodpecker-agent",
+  "name": "Woodpecker CI agent",
+  "description": "CI agent for Woodpecker pipelines.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkWoodpeckerAgent",
+  "optionPath": "woodpecker_agent",
+  "page": "modules/woodpecker-agent/page.nix",
+  "dependencies": ["woodpecker-server"],
+  "integration": ["forgejo", "gitea", "gitlab"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Woodpecker CI agent",
+      "hostName": null,
+      "protocol": "tcp",
+      "port": 0,
+      "expose": "local",
+      "authentication": "none"
+    }
+  ]
+}

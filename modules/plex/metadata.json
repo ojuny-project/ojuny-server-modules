@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "plex",
+  "name": "Plex",
+  "description": "Unfree media server with direct client ports and Plex account auth.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkPlex",
+  "optionPath": "plex",
+  "page": "modules/plex/page.nix",
+  "dependencies": [],
+  "integration": ["media-stack", "tdarr"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Plex",
+      "hostName": "plex",
+      "protocol": "http",
+      "port": 32400,
+      "expose": "direct",
+      "authentication": "separate"
+    }
+  ]
+}

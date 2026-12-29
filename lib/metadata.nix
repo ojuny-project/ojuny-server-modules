@@ -95,6 +95,88 @@ let
       )
     );
 
+  dependencyEntryErrors =
+    {
+      source,
+      field,
+      index,
+      entry,
+    }:
+    let
+      fail = message: "${source}: ${field}[${toString index}]: ${message}";
+      isObject = builtins.isAttrs entry;
+      anyOf = if isObject then entry.anyOf or null else null;
+      unknownKeys =
+        if isObject then builtins.filter (key: key != "anyOf") (builtins.attrNames entry) else [ ];
+      missingAnyOf = isObject && !(builtins.hasAttr "anyOf" entry);
+    in
+    if builtins.isString entry then
+      lib.optional (!(patterns.isReference entry)) (fail "must be a valid module reference")
+    else if !isObject then
+      [ (fail "must be a module reference or an object with anyOf") ]
+    else
+      map (key: fail "unknown field ${key}") unknownKeys
+      ++ lib.optional missingAnyOf (fail "missing field anyOf")
+      ++ lib.optionals (builtins.isList anyOf) (
+        lib.optional (anyOf == [ ]) (fail "anyOf must be a non-empty list")
+        ++ lib.optional (lib.unique anyOf != anyOf) (fail "anyOf must not contain duplicate references")
+        ++ map (reference: fail "anyOf entry ${toString reference} is not a module reference") (
+          builtins.filter (reference: !(patterns.isReference reference)) anyOf
+        )
+      )
+      ++ lib.optional (builtins.hasAttr "anyOf" entry && !(builtins.isList anyOf)) (
+        fail "anyOf must be a list of module references"
+      );
+
+  dependencyListErrors =
+    {
+      source,
+      field,
+      entries,
+    }:
+    let
+      fail = message: "${source}: ${message}";
+    in
+    lib.optional (!(builtins.isList entries)) (fail "${field} must be a list")
+    ++ lib.optionals (builtins.isList entries) (
+      lib.concatLists (
+        lib.imap0 (
+          index: entry:
+          dependencyEntryErrors {
+            inherit
+              source
+              field
+              index
+              entry
+              ;
+          }
+        ) entries
+      )
+    );
+
+  entryReferences =
+    entry:
+    if builtins.isString entry then
+      [ entry ]
+    else if builtins.isAttrs entry && builtins.isList (entry.anyOf or null) then
+      entry.anyOf
+    else
+      [ ];
+
+  entriesReferences =
+    entries: if builtins.isList entries then lib.concatMap entryReferences entries else [ ];
+
+  entryGroups =
+    entry:
+    if builtins.isString entry then
+      [ entry ]
+    else if builtins.isAttrs entry && builtins.isList (entry.anyOf or null) then
+      entry.anyOf
+    else
+      [ ];
+
+  dependencyGroups = entries: if builtins.isList entries then map entryGroups entries else [ ];
+
   serviceErrors =
     {
       source,
@@ -164,6 +246,7 @@ let
         "backendVersion"
         "kind"
         "dependencies"
+        "integration"
         "requiresRepositories"
       ]
       ++ (
@@ -247,11 +330,21 @@ let
       fail "kind must be one of ${lib.concatStringsSep ", " kinds}"
     )
     ++ map (key: fail "unknown field ${key}") unknownKeys
-    ++ referenceErrors {
+    ++ dependencyListErrors {
       inherit source;
       field = "dependencies";
-      references = module.dependencies or null;
+      entries = module.dependencies or null;
     }
+    ++ (
+      if module ? integration then
+        dependencyListErrors {
+          inherit source;
+          field = "integration";
+          entries = module.integration;
+        }
+      else
+        [ ]
+    )
     ++ referenceErrors {
       inherit source;
       field = "requiresRepositories";
@@ -364,19 +457,20 @@ let
     { modules, module }:
     let
       ids = builtins.attrNames modules;
-      referencesFor = field: if builtins.isList (module.${field} or null) then module.${field} else [ ];
       resolve =
-        field:
+        field: references:
         map (reference: "${field} entry ${toString reference} does not resolve in this repository") (
           builtins.filter (
             reference:
             builtins.isString reference
             && patterns.referenceRepository reference == null
             && !(builtins.elem reference ids)
-          ) (referencesFor field)
+          ) references
         );
     in
-    resolve "dependencies" ++ resolve "members";
+    resolve "dependencies" (entriesReferences (module.dependencies or null))
+    ++ resolve "integration" (entriesReferences (module.integration or null))
+    ++ resolve "members" (if builtins.isList (module.members or null) then module.members else [ ]);
 
   load =
     root:
@@ -427,6 +521,9 @@ in
     schemaVersion
     kinds
     expectedPage
+    entryReferences
+    entriesReferences
+    dependencyGroups
     validateFields
     loadModule
     load

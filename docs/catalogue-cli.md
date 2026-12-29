@@ -21,10 +21,13 @@ contains `schemaVersion`, `apiVersion`, `baseContractVersion`,
 `duplicatePolicy`, top-level `serverHost` (the configured
 `<hostname>.<domain>`), `repositories` and `modules`.
 
-Every module record has a `services` array. For service and reusable modules it
-contains the metadata service access entries; for meta-modules it is always an
-empty array. `serverHost` is the fallback `ojuny.lan` when the engine is
-evaluated without a configured host name and domain.
+Every module record has `dependencies` and `integration` arrays using the
+metadata entry format: plain reference strings or `{ "anyOf": [ ... ] }`
+groups. Every module record also has a `services` array. For service and
+reusable modules it contains the metadata service access entries; for
+meta-modules it is always an empty array. `serverHost` is the fallback
+`ojuny.lan` when the engine is evaluated without a configured host name and
+domain.
 
 ## Global options
 
@@ -45,9 +48,10 @@ server-modules list [--repo <name>] [--json]
 ```
 
 Lists resolved modules with the repository, resolved ID, version, backend
-version, kind, installed state, dependencies, required repositories and service
-access metadata. With `--json`, the top-level object includes `serverHost` and
-every module record includes its `services` array.
+version, kind, installed state, dependencies, integration, required
+repositories and service access metadata. With `--json`, the top-level object
+includes `serverHost` and every module record includes its `dependencies`,
+`integration` and `services` arrays.
 
 ### `show`
 
@@ -55,9 +59,10 @@ every module record includes its `services` array.
 server-modules show <repo>:<id> [--json]
 ```
 
-Shows metadata, dependencies, required repositories, backend version, page
-path, resolved option path, service access metadata and the manifest
-`serverHost`. With `--json`, the record includes `services` and `serverHost`.
+Shows metadata, dependencies, integration, required repositories, backend
+version, page path, resolved option path, service access metadata and the
+manifest `serverHost`. With `--json`, the record includes `dependencies`,
+`integration`, `services` and `serverHost`.
 
 ### `render`
 
@@ -76,7 +81,10 @@ server-modules install <repo>:<id> [--instance <name>] [--reinstall] [--yes]
 
 Resolves the module, required repositories and dependency graph, installs
 missing dependency pages, checks the existing page, renders the page and stages
-it with `git add`.
+it with `git add`. For an `anyOf` dependency group, an already installed
+provider is preferred; otherwise the first available provider in metadata order
+is installed. If a chosen provider would form a dependency cycle, the resolver
+tries the next provider in that group.
 
 `install` on a meta-module runs `ensure`.
 
@@ -106,9 +114,9 @@ server-modules remove <repo>:<id> [--instance <name>] [--force]
 ```
 
 Removes the page and stages the removal. It refuses while the page enable
-assignment is true, while another installed page depends on the module, and
-for a meta-module. A page without a readable enable assignment requires
-`--force`.
+assignment is true, while another installed page depends on the module and no
+other installed provider satisfies that dependency group, and for a
+meta-module. A page without a readable enable assignment requires `--force`.
 
 ### `check`
 
@@ -122,11 +130,14 @@ Reports:
 - pages from a disabled repository;
 - pages behind the locked backend version;
 - pages whose source is no longer the resolved provider;
-- missing dependency pages;
+- missing dependency pages, including an unsatisfied `anyOf` group;
 - malformed provenance headers on files that contain the `@server-module`
   marker; files without the marker are ignored;
 - missing required repositories;
 - dependency cycles and duplicate-resolution errors.
+
+An installed provider satisfies its `anyOf` group; the check reports an error
+only when no provider page in the group is installed.
 
 An error exits non-zero. A warning is printed and does not fail the command.
 

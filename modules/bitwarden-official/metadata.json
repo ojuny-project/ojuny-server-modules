@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "bitwarden-official",
+  "name": "Bitwarden (official)",
+  "description": "OCI-only official Bitwarden server stack; heavier than Vaultwarden.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkBitwardenOfficial",
+  "optionPath": "bitwarden_official",
+  "page": "modules/bitwarden-official/page.nix",
+  "dependencies": ["postgresql"],
+  "integration": ["vaultwarden", "passbolt"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Bitwarden",
+      "hostName": "bitwarden",
+      "protocol": "http",
+      "port": 8087,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

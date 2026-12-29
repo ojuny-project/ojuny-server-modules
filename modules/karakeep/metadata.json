@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "karakeep",
+  "name": "Karakeep",
+  "description": "Bookmark hoarding and web archiving app with PostgreSQL and Meilisearch search.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkKarakeep",
+  "optionPath": "karakeep",
+  "page": "modules/karakeep/page.nix",
+  "dependencies": ["postgresql", "meilisearch"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "integration": [
+    {
+      "anyOf": ["garage", "rustfs", "seaweedfs"]
+    }
+  ],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Karakeep",
+      "hostName": "karakeep",
+      "protocol": "http",
+      "port": 3001,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

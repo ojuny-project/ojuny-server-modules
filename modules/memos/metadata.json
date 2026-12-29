@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "memos",
+  "name": "Memos",
+  "description": "Provides lightweight personal notes and memos.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkMemos",
+  "optionPath": "memos",
+  "page": "modules/memos/page.nix",
+  "dependencies": [],
+  "integration": ["trilium", "silverbullet"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Memos",
+      "hostName": "memos",
+      "protocol": "http",
+      "port": 5230,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

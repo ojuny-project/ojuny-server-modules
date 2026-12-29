@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "pairdrop",
+  "name": "PairDrop",
+  "description": "WebRTC file transfer service for local networks.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkPairdrop",
+  "optionPath": "pairdrop",
+  "page": "modules/pairdrop/page.nix",
+  "dependencies": ["coturn"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "integration": [],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "PairDrop",
+      "hostName": "pairdrop",
+      "protocol": "http",
+      "port": 3010,
+      "expose": "proxy",
+      "authentication": "none"
+    }
+  ]
+}

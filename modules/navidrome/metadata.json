@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "navidrome",
+  "name": "Navidrome",
+  "description": "Subsonic-compatible music server for large libraries.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkNavidrome",
+  "optionPath": "navidrome",
+  "page": "modules/navidrome/page.nix",
+  "dependencies": [],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "integration": ["media-stack"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Navidrome",
+      "hostName": "navidrome",
+      "protocol": "http",
+      "port": 4533,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

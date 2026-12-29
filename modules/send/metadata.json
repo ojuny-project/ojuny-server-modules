@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "send",
+  "name": "Send",
+  "description": "Simple expiring file sharing service.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkSend",
+  "optionPath": "send",
+  "page": "modules/send/page.nix",
+  "dependencies": ["redis"],
+  "integration": ["pairdrop", "gokapi"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Send",
+      "hostName": "send",
+      "protocol": "http",
+      "port": 1443,
+      "expose": "proxy",
+      "authentication": "none"
+    }
+  ]
+}

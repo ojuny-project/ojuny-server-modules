@@ -112,6 +112,7 @@ A complete service example:
   "optionPath": "example",
   "page": "modules/example/page.nix",
   "dependencies": ["databases"],
+  "integration": [],
   "requiresRepositories": ["ojuny-server-modules"],
   "reusable": false,
   "defaultInstance": null
@@ -178,8 +179,9 @@ writes `CATALOGUE.md`. It fails when:
 - a module ID appears twice;
 - the generated catalogue differs from the committed file.
 
-The catalogue lists ID, name, kind, version, backend version, dependencies and
-required repositories.
+The catalogue lists ID, name, kind, version, backend version, dependencies,
+integration and required repositories. OR groups are rendered as
+`any-of(provider-a, provider-b)`.
 
 Run the freshness check in CI:
 
@@ -204,7 +206,7 @@ The flake exposes these checks:
 | `factory-signature` | The factory signature, `ojuny.services` registration, option paths and defaults. |
 | `backup` | No `ojuny.backup` field or backup path. |
 | `page-paths` | Relative page paths under `modules/<id>/page.nix`. |
-| `dependencies` | Every local dependency and member resolves. |
+| `dependencies` | Dependency, integration and member entries are valid and every local reference resolves. |
 | `readme` | Every module has a README. |
 | `catalogue` | `CATALOGUE.md` matches the generated output. |
 | `mk-repository` | `lib.mkRepository` accepts a valid repository and rejects every invalid case. |

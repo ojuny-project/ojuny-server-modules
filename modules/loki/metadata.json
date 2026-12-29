@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "loki",
+  "name": "Loki",
+  "description": "Grafana Loki log aggregation store for existing monitoring and collectors.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkLoki",
+  "optionPath": "loki",
+  "page": "modules/loki/page.nix",
+  "dependencies": [],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "integration": [
+    "alloy",
+    "monitoring",
+    {
+      "anyOf": ["garage", "rustfs", "seaweedfs"]
+    }
+  ],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Loki",
+      "hostName": "loki",
+      "protocol": "http",
+      "port": 3100,
+      "expose": "proxy",
+      "authentication": "none"
+    }
+  ]
+}

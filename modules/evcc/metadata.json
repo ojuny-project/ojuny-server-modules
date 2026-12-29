@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "evcc",
+  "name": "EVCC",
+  "description": "Solar-aware EV charging controller for home energy setups.",
+  "version": 1,
+  "backendVersion": 1,
+  "kind": "service",
+  "factory": "mkEvcc",
+  "optionPath": "evcc",
+  "page": "modules/evcc/page.nix",
+  "dependencies": [],
+  "integration": ["mosquitto", "home-assistant"],
+  "requiresRepositories": ["ojuny-server-modules"],
+  "reusable": false,
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "EVCC",
+      "hostName": "evcc",
+      "protocol": "http",
+      "port": 7070,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
+}

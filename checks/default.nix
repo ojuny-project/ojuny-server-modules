@@ -29,6 +29,71 @@ let
 
   validRepository = metadata.assertValid (metadata.load (fixtures + "/valid-repository"));
 
+  serviceEntry = {
+    name = "Example";
+    hostName = "example";
+    protocol = "http";
+    port = 4321;
+    expose = "proxy";
+    authentication = "separate";
+  };
+
+  servicesValidationOk =
+    let
+      moduleWithServices = services: validRepository.modules.example // { inherit services; };
+      validates =
+        module:
+        metadata.validateFields {
+          source = "fixture-services";
+          inherit module;
+        } == [ ];
+      rejectsServices =
+        services:
+        metadata.validateFields {
+          source = "fixture-services";
+          module = moduleWithServices services;
+        } != [ ];
+      reusableServices =
+        moduleWithServices [
+          (
+            serviceEntry
+            // {
+              hostName = "{instance}";
+            }
+          )
+        ]
+        // {
+          kind = "reusable";
+          reusable = true;
+          defaultInstance = "proxy1";
+        };
+    in
+    validates (moduleWithServices [
+      serviceEntry
+      (
+        serviceEntry
+        // {
+          name = "Local";
+          hostName = null;
+          protocol = "tcp";
+          port = 0;
+          expose = "local";
+          authentication = "none";
+        }
+      )
+    ])
+    && validates reusableServices
+    && rejectsServices "not-a-list"
+    && rejectsServices [ (serviceEntry // { colour = "blue"; }) ]
+    && rejectsServices [ (builtins.removeAttrs serviceEntry [ "port" ]) ]
+    && rejectsServices [ (serviceEntry // { protocol = "ftp"; }) ]
+    && rejectsServices [ (serviceEntry // { port = -1; }) ]
+    && rejectsServices [ (serviceEntry // { port = "4321"; }) ]
+    && rejectsServices [ (serviceEntry // { expose = "public"; }) ]
+    && rejectsServices [ (serviceEntry // { authentication = "token"; }) ]
+    && rejectsServices [ (serviceEntry // { hostName = 42; }) ]
+    && rejectsServices [ (serviceEntry // { hostName = "{instance}"; }) ];
+
   valid = mkRepositoryLibrary.mkRepository {
     name = "fixture";
     url = "github:example/fixture";
@@ -56,7 +121,8 @@ let
 
   withoutField =
     moduleId: field:
-    validRepository.modules // {
+    validRepository.modules
+    // {
       ${moduleId} = builtins.removeAttrs validRepository.modules.${moduleId} [ field ];
     };
 
@@ -140,9 +206,9 @@ let
     builtins.any (error: lib.hasInfix case.expect error) loaded.errors
   ) badMetadataCases;
 
-  badDependencyRejected = builtins.any (error: lib.hasInfix "does not resolve" error) (
-    metadata.load (fixtures + "/bad-dependencies")
-  ).errors;
+  badDependencyRejected =
+    builtins.any (error: lib.hasInfix "does not resolve" error)
+      (metadata.load (fixtures + "/bad-dependencies")).errors;
 
   tokenValues = {
     "@input@" = "fixture";
@@ -169,8 +235,7 @@ let
   };
 
   substitute =
-    values: text:
-    builtins.replaceStrings (builtins.attrNames values) (builtins.attrValues values) text;
+    values: text: builtins.replaceStrings (builtins.attrNames values) (builtins.attrValues values) text;
 
   renderTemplate = path: substitute templateValues (builtins.readFile path);
 
@@ -186,7 +251,11 @@ let
     } == [ ];
 
   stubFactory =
-    { instance ? null, name ? null, optionPath ? null }:
+    {
+      instance ? null,
+      name ? null,
+      optionPath ? null,
+    }:
     {
       config = { };
     };
@@ -195,18 +264,24 @@ let
     fixture.lib.mkExample = stubFactory;
   };
 
-  pageFile = kind: instance: instanceToken:
+  pageFile =
+    kind: instance: instanceToken:
     pkgs.writeText "template-${kind}-page.nix" (
-      substitute (tokenValues // {
-        "@instance@" = instanceToken;
-        "@name@" = instance;
-        "@optionPath@" = instance;
-      }) (renderTemplate (../templates + "/${kind}/page.nix"))
+      substitute (
+        tokenValues
+        // {
+          "@instance@" = instanceToken;
+          "@name@" = instance;
+          "@optionPath@" = instance;
+        }
+      ) (renderTemplate (../templates + "/${kind}/page.nix"))
     );
 
-  evaluatedPage = kind: instance: instanceToken: builtins.deepSeq (import (pageFile kind instance instanceToken) {
-    inputs = stubInputs;
-  }) true;
+  evaluatedPage =
+    kind: instance: instanceToken:
+    builtins.deepSeq (import (pageFile kind instance instanceToken) {
+      inputs = stubInputs;
+    }) true;
 
   serviceFactory = import (
     pkgs.writeText "template-service-factory.nix" (renderTemplate ../templates/service/factory.nix)
@@ -243,24 +318,32 @@ let
       else if factory == null then
         false
       else if module.kind == "reusable" then
-        rejects (factory { instance = null; })
-        && accepts (factory { instance = "proxy1"; })
-        && accepts (
-          factory {
-            name = "fixture_${moduleId}_proxy1";
-            optionPath = "fixture_${moduleId}";
-            instance = "proxy1";
-          }
-        )
+        rejects (factory {
+          instance = null;
+        })
+        && accepts (factory {
+          instance = "proxy1";
+        })
+        && accepts (factory {
+          name = "fixture_${moduleId}_proxy1";
+          optionPath = "fixture_${moduleId}";
+          instance = "proxy1";
+        })
       else
-        rejects (factory { instance = "proxy1"; })
-        && accepts (factory { name = "fixture_${moduleId}"; optionPath = "fixture_${moduleId}"; })
+        rejects (factory {
+          instance = "proxy1";
+        })
+        && accepts (factory {
+          name = "fixture_${moduleId}";
+          optionPath = "fixture_${moduleId}";
+        })
     ) (builtins.attrNames repositoryModules);
 
   manifest = manifestLibrary.mkManifest {
     apiVersion = 1;
     baseContractVersion = 1;
     duplicatePolicy = "priority";
+    serverHost = "fixture.lan";
     repositories = [
       {
         name = "fixture";
@@ -288,6 +371,7 @@ let
     && manifest.apiVersion == 1
     && manifest.baseContractVersion == 1
     && manifest.duplicatePolicy == "priority"
+    && manifest.serverHost == "fixture.lan"
     && builtins.length manifest.repositories == 1
     && builtins.all (
       repository:
@@ -316,10 +400,12 @@ let
         "kind"
         "dependencies"
         "requiresRepositories"
+        "services"
       ]
+      && builtins.isList module.services
       && (
         if module.kind == "meta" then
-          builtins.hasAttr "members" module && builtins.isList module.members
+          builtins.hasAttr "members" module && builtins.isList module.members && module.services == [ ]
         else
           builtins.hasAttr "factory" module
           && builtins.hasAttr "optionPath" module
@@ -329,6 +415,13 @@ let
           && isStorePath module.page
       )
     ) manifest.modules
+    &&
+      builtins.length (
+        (builtins.head (builtins.filter (module: module.id == "example") manifest.modules)).services
+      ) == 1
+    &&
+      (builtins.head (builtins.filter (module: module.id == "example") manifest.modules)).services
+      == [ serviceEntry ]
     && builtins.getContext manifestString != { };
 
   optionHost =
@@ -380,13 +473,11 @@ let
         inputs = {
           flake-parts = {
             outPath = fixtures + "/valid-repository";
-            serverModules.repository.fixture-parts =
-              fixtureRepository "fixture-parts" "github:hercules-ci/flake-parts";
+            serverModules.repository.fixture-parts = fixtureRepository "fixture-parts" "github:hercules-ci/flake-parts";
           };
           nixpkgs = {
             outPath = fixtures + "/valid-repository";
-            serverModules.repository.fixture-nixpkgs =
-              fixtureRepository "fixture-nixpkgs" "github:NixOS/nixpkgs";
+            serverModules.repository.fixture-nixpkgs = fixtureRepository "fixture-nixpkgs" "github:NixOS/nixpkgs";
           };
         };
         inherit lib;
@@ -406,6 +497,7 @@ in
     && (metadata.load root).errors == [ ]
     && badMetadataRejected
     && badDependencyRejected
+    && servicesValidationOk
   );
 
   annotations = pythonCheck "annotations" [ "annotations" ] root;
@@ -418,8 +510,12 @@ in
   page-header-reject = pythonRejects "page-header" [ "header" ] (fixtures + "/bad-header");
 
   factory-signature = pythonCheck "factory-signature" [ "factories" ] root;
-  factory-signature-reject = pythonRejects "factory-signature" [ "factories" ] (fixtures + "/bad-factory");
-  factory-option-path-reject = pythonRejects "factory-option-path" [ "factories" ] (fixtures + "/bad-option-path");
+  factory-signature-reject = pythonRejects "factory-signature" [ "factories" ] (
+    fixtures + "/bad-factory"
+  );
+  factory-option-path-reject = pythonRejects "factory-option-path" [ "factories" ] (
+    fixtures + "/bad-option-path"
+  );
 
   backup = pythonCheck "backup" [ "backup" ] root;
   backup-reject = pythonRejects "backup" [ "backup" ] (fixtures + "/bad-backup");
@@ -428,58 +524,101 @@ in
   page-paths-reject = pythonRejects "page-paths" [ "page-paths" ] (fixtures + "/bad-page-paths");
 
   dependencies = pythonCheck "dependencies" [ "dependencies" ] root;
-  dependencies-reject = pythonRejects "dependencies" [ "dependencies" ] (fixtures + "/bad-dependencies");
+  dependencies-reject = pythonRejects "dependencies" [ "dependencies" ] (
+    fixtures + "/bad-dependencies"
+  );
 
   readme = pythonCheck "readme" [ "readme" ] root;
   readme-reject = pythonRejects "readme" [ "readme" ] (fixtures + "/bad-readme");
 
-  catalogue =
-    pkgs.runCommand "check-catalogue" { nativeBuildInputs = [ pkgs.python3 ]; }
-      ''
-        python3 ${../scripts/gen-catalogue.py} --root ${root} --check
-        mkdir -p $out
-        echo "catalogue is current" > $out/result
-      '';
+  catalogue = pkgs.runCommand "check-catalogue" { nativeBuildInputs = [ pkgs.python3 ]; } ''
+    python3 ${../scripts/gen-catalogue.py} --root ${root} --check
+    mkdir -p $out
+    echo "catalogue is current" > $out/result
+  '';
 
   catalogue-reject = catalogueRejects (fixtures + "/stale-catalogue");
 
   mk-repository = pass "mk-repository" (
     accepts valid
-    && rejects (repositoryWith { name = "Fixture"; })
-    && rejects (repositoryWith { url = ""; })
-    && rejects (repositoryWith { apiVersion = 2; })
-    && rejects (repositoryWith { baseContractVersion = 2; })
-    && rejects (mkRepositoryLibrary.mkRepository {
-      name = "fixture";
-      url = "github:example/fixture";
-      modules = withoutField "example" "factory";
+    && valid.modules.example.services == [ serviceEntry ]
+    && rejects (repositoryWith {
+      name = "Fixture";
     })
-    && rejects (mkRepositoryLibrary.mkRepository {
-      name = "fixture";
-      url = "github:example/fixture";
-      modules = withoutField "example" "page";
+    && rejects (repositoryWith {
+      url = "";
     })
-    && rejects (mkRepositoryLibrary.mkRepository {
-      name = "fixture";
-      url = "github:example/fixture";
-      modules = {
-        example = validRepository.modules.example // {
-          page = fixtures + "/outside/modules/example/page.nix";
+    && rejects (repositoryWith {
+      apiVersion = 2;
+    })
+    && rejects (repositoryWith {
+      baseContractVersion = 2;
+    })
+    && rejects (
+      mkRepositoryLibrary.mkRepository {
+        name = "fixture";
+        url = "github:example/fixture";
+        modules = withoutField "example" "factory";
+      }
+    )
+    && rejects (
+      mkRepositoryLibrary.mkRepository {
+        name = "fixture";
+        url = "github:example/fixture";
+        modules = withoutField "example" "page";
+      }
+    )
+    && rejects (
+      mkRepositoryLibrary.mkRepository {
+        name = "fixture";
+        url = "github:example/fixture";
+        modules = {
+          example = validRepository.modules.example // {
+            page = fixtures + "/outside/modules/example/page.nix";
+          };
         };
-      };
-    })
-    && rejects (mkRepositoryLibrary.mkRepository {
-      name = "fixture";
-      url = "github:example/fixture";
-      modules = modulesWith "example" { dependencies = [ ":example" ]; };
-    })
-    && rejects (mkRepositoryLibrary.mkRepository {
-      name = "fixture";
-      url = "github:example/fixture";
-      modules = modulesWith "example" { requiresRepositories = [ "Not_A_Repo" ]; };
-    })
-    && accepts (mkRepositoryLibrary.validateRepositorySet [ valid (valid // { name = "second"; }) ])
-    && rejects (mkRepositoryLibrary.validateRepositorySet [ valid valid ])
+      }
+    )
+    && rejects (
+      mkRepositoryLibrary.mkRepository {
+        name = "fixture";
+        url = "github:example/fixture";
+        modules = modulesWith "example" { dependencies = [ ":example" ]; };
+      }
+    )
+    && rejects (
+      mkRepositoryLibrary.mkRepository {
+        name = "fixture";
+        url = "github:example/fixture";
+        modules = modulesWith "example" { requiresRepositories = [ "Not_A_Repo" ]; };
+      }
+    )
+    && rejects (
+      mkRepositoryLibrary.mkRepository {
+        name = "fixture";
+        url = "github:example/fixture";
+        modules = modulesWith "example" { services = [ (serviceEntry // { port = -1; }) ]; };
+      }
+    )
+    && rejects (
+      mkRepositoryLibrary.mkRepository {
+        name = "fixture";
+        url = "github:example/fixture";
+        modules = modulesWith "example" { services = [ (serviceEntry // { colour = "blue"; }) ]; };
+      }
+    )
+    && accepts (
+      mkRepositoryLibrary.validateRepositorySet [
+        valid
+        (valid // { name = "second"; })
+      ]
+    )
+    && rejects (
+      mkRepositoryLibrary.validateRepositorySet [
+        valid
+        valid
+      ]
+    )
   );
 
   factory-behaviour = pass "factory-behaviour" factoryBehaviour;
@@ -492,15 +631,17 @@ in
     && evaluatedPage "reusable" "example_proxy1" "\"proxy1\""
     && accepts serviceModule
     && accepts reusableModule
-    && rejects (serviceFactory { instance = "proxy1"; })
-    && accepts (
-      serviceFactory {
-        name = "fixture_example";
-        optionPath = "fixture_example";
-      }
-    )
+    && rejects (serviceFactory {
+      instance = "proxy1";
+    })
+    && accepts (serviceFactory {
+      name = "fixture_example";
+      optionPath = "fixture_example";
+    })
     && rejects (reusableFactory { })
-    && accepts (reusableFactory { instance = "proxy1"; })
+    && accepts (reusableFactory {
+      instance = "proxy1";
+    })
   );
 
   manifest-schema = pass "manifest-schema" manifestOk;
@@ -516,6 +657,13 @@ in
         import sys
 
         manifest = json.load(open(sys.argv[1], encoding="utf-8"))
+        assert manifest["serverHost"] == "ojuny.lan", f"fallback serverHost mismatch: {manifest['serverHost']}"
+        for module in manifest["modules"]:
+            assert isinstance(module["services"], list), f"{module['id']}: services must be a list"
+        example = next(module for module in manifest["modules"] if module["id"] == "example")
+        assert example["services"][0]["port"] == 4321, "example service metadata was not preserved"
+        media = next(module for module in manifest["modules"] if module["id"] == "media")
+        assert media["services"] == [], "meta module services must be an empty list"
         repositories = {item["name"]: item for item in manifest["repositories"]}
         expected = {
             "fixture-parts": "github:hercules-ci/flake-parts",

@@ -12,5 +12,23 @@
   "dependencies": [],
   "requiresRepositories": ["ojuny-server-modules"],
   "reusable": false,
-  "defaultInstance": null
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Pi-hole",
+      "hostName": "pihole",
+      "protocol": "http",
+      "port": 8081,
+      "expose": "proxy",
+      "authentication": "separate"
+    },
+    {
+      "name": "Pi-hole DNS",
+      "hostName": null,
+      "protocol": "udp",
+      "port": 5335,
+      "expose": "local",
+      "authentication": "none"
+    }
+  ]
 }

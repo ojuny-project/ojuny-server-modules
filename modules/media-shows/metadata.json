@@ -12,5 +12,15 @@
   "dependencies": ["media-stack"],
   "requiresRepositories": ["ojuny-server-modules"],
   "reusable": false,
-  "defaultInstance": null
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Sonarr",
+      "hostName": "sonarr",
+      "protocol": "http",
+      "port": 8989,
+      "expose": "proxy",
+      "authentication": "none"
+    }
+  ]
 }

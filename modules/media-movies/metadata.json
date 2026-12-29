@@ -12,5 +12,15 @@
   "dependencies": ["media-stack"],
   "requiresRepositories": ["ojuny-server-modules"],
   "reusable": false,
-  "defaultInstance": null
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Radarr",
+      "hostName": "radarr",
+      "protocol": "http",
+      "port": 7878,
+      "expose": "proxy",
+      "authentication": "none"
+    }
+  ]
 }

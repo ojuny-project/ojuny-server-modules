@@ -12,5 +12,15 @@
   "dependencies": [],
   "requiresRepositories": ["ojuny-server-modules"],
   "reusable": false,
-  "defaultInstance": null
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "CVE scanner",
+      "hostName": "cve",
+      "protocol": "http",
+      "port": 8789,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
 }

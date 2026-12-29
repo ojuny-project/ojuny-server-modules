@@ -12,5 +12,31 @@
   "dependencies": [],
   "requiresRepositories": ["ojuny-server-modules"],
   "reusable": false,
-  "defaultInstance": null
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Glances",
+      "hostName": "monitoring",
+      "protocol": "http",
+      "port": 61208,
+      "expose": "direct",
+      "authentication": "none"
+    },
+    {
+      "name": "Prometheus",
+      "hostName": "prometheus",
+      "protocol": "http",
+      "port": 9090,
+      "expose": "proxy",
+      "authentication": "none"
+    },
+    {
+      "name": "Grafana",
+      "hostName": "grafana",
+      "protocol": "http",
+      "port": 3002,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
 }

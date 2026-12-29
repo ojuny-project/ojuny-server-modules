@@ -30,6 +30,16 @@ serverModules.repository.<name> = {
       requiresRepositories = [ "<repo>" ];
       reusable = false;
       defaultInstance = null;
+      services = [
+        {
+          name = "Example";
+          hostName = "example";
+          protocol = "http";
+          port = 4321;
+          expose = "proxy";
+          authentication = "separate";
+        }
+      ];
     };
   };
 };
@@ -105,6 +115,9 @@ A module ID may contain a hyphen. An option path segment may not.
 - a local dependency or member that does not resolve in the repository;
 - a required repository name that does not match `[a-z][a-z0-9_-]*`;
 - an unsupported `reusable` or `defaultInstance` value;
+- a service entry with a missing or unknown field, an invalid protocol, a
+  negative or non-integer port, an invalid expose or authentication value, or
+  an invalid `hostName`;
 - an unknown metadata field;
 - a duplicate declared repository name across a repository set.
 
@@ -131,13 +144,41 @@ Every module has `modules/<id>/metadata.json` and `modules/<id>/README.md`.
 | `requiresRepositories` | array of strings | yes | Repository names that must be present and locked. |
 | `reusable` | boolean | service, reusable | `false` for a service, `true` for a reusable module. |
 | `defaultInstance` | string or null | reusable | Suggested first instance. `null` for a service. |
+| `services` | array of objects | service, reusable | Optional service access metadata. Omitted for meta-modules. |
 | `members` | array of strings | meta | Local IDs or `<repo>:<id>`. |
 
 `reusable` must be `false` for `kind = "service"` and `kind = "meta"`. It must
 be `true` for `kind = "reusable"`. Unknown fields are rejected. A meta-module
-has no `factory`, `optionPath`, `page`, `reusable` or `defaultInstance`.
+has no `factory`, `optionPath`, `page`, `reusable`, `defaultInstance` or
+`services`.
 
 A description of one word is rejected. Every module needs a README.
+
+### Service access metadata
+
+Each entry in `services` describes one service endpoint that the module
+registers. All fields are required and unknown fields are rejected:
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `name` | string | Display name for the service. |
+| `hostName` | string or null | Default DNS label, or `null` when the service has no public or proxied host name. Reusable modules may use the `{instance}` token. |
+| `protocol` | string | `http`, `https`, `tcp` or `udp`. |
+| `port` | integer | Service port. Use `0` when the service has no network port. Must be at least `0`. |
+| `expose` | string | `proxy`, `direct`, `vpn-only` or `local`. |
+| `authentication` | string | `separate`, `shared` or `none`. |
+
+`authentication = "separate"` means the service has its own login or auth flow.
+`shared` means it relies on another service's login or session. `none` means it
+has no authentication. Local-only services without a web UI use `protocol =
+"tcp"`, `expose = "local"`, `hostName = null` and port `0` or their known port.
+
+The `{instance}` token is valid only for a reusable module. A reusable service
+entry can use it in `hostName`, for example `"{instance}"` for nginx.
+
+The engine copies each module's `services` list into the manifest module record
+as an array; meta-modules get an empty array. The manifest also records the
+configured `<hostname>.<domain>` as top-level `serverHost`.
 
 ## Page template
 

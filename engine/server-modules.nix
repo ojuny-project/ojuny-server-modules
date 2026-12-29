@@ -137,6 +137,15 @@ in
     let
       cfg = config.ojuny.servermodules;
       nixosModules = self.modules.nixos or { };
+      serverHost =
+        let
+          hostName = lib.attrByPath [ "networking" "hostName" ] null config;
+          domain = lib.attrByPath [ "ojuny" "domain" ] null config;
+        in
+        if builtins.isString hostName && hostName != "" && builtins.isString domain && domain != "" then
+          "${hostName}.${domain}"
+        else
+          "ojuny.lan";
       repositoryConfig =
         name:
         cfg.repositories.${name} or {
@@ -159,6 +168,7 @@ in
         apiVersion = mkRepositoryModule.supportedApiVersion;
         baseContractVersion = mkRepositoryModule.supportedBaseContractVersion;
         duplicatePolicy = cfg.duplicatePolicy;
+        inherit serverHost;
         repositories = manifestRepositories;
         inherit modules;
       };

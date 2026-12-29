@@ -12,5 +12,15 @@
   "dependencies": ["media-stack", "media-movies", "media-shows", "media-music"],
   "requiresRepositories": ["ojuny-server-modules"],
   "reusable": false,
-  "defaultInstance": null
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Media rescan",
+      "hostName": null,
+      "protocol": "tcp",
+      "port": 0,
+      "expose": "local",
+      "authentication": "none"
+    }
+  ]
 }

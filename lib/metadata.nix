@@ -13,6 +13,32 @@ let
 
   isPositiveInteger = value: builtins.isInt value && value >= 1;
 
+  serviceFields = [
+    "name"
+    "hostName"
+    "protocol"
+    "port"
+    "expose"
+    "authentication"
+  ];
+  serviceProtocols = [
+    "http"
+    "https"
+    "tcp"
+    "udp"
+  ];
+  serviceExposes = [
+    "proxy"
+    "direct"
+    "vpn-only"
+    "local"
+  ];
+  serviceAuthentications = [
+    "separate"
+    "shared"
+    "none"
+  ];
+
   splitWords =
     value:
     builtins.filter (word: word != "") (
@@ -24,7 +50,11 @@ let
   expectedPage = id: "modules/${id}/page.nix";
 
   pageStringErrors =
-    { source, id, page }:
+    {
+      source,
+      id,
+      page,
+    }:
     let
       fail = message: "${source}: ${message}";
     in
@@ -34,18 +64,26 @@ let
     );
 
   pagePathErrors =
-    { source, id, page }:
+    {
+      source,
+      id,
+      page,
+    }:
     let
       fail = message: "${source}: ${message}";
       expectedSuffix = "/" + expectedPage id;
     in
     lib.optional (!(builtins.isPath page)) (fail "page must be a path")
-    ++ lib.optional (
-      builtins.isPath page && !(lib.hasSuffix expectedSuffix (toString page))
-    ) (fail "page must live at modules/${id}/page.nix inside the repository");
+    ++ lib.optional (builtins.isPath page && !(lib.hasSuffix expectedSuffix (toString page))) (
+      fail "page must live at modules/${id}/page.nix inside the repository"
+    );
 
   referenceErrors =
-    { source, field, references }:
+    {
+      source,
+      field,
+      references,
+    }:
     let
       fail = message: "${source}: ${message}";
     in
@@ -54,6 +92,56 @@ let
       map (reference: fail "${field} entry ${toString reference} is not a module reference") (
         builtins.filter (reference: !(patterns.isReference reference)) references
       )
+    );
+
+  serviceErrors =
+    {
+      source,
+      module,
+      service,
+      index,
+    }:
+    let
+      fail = message: "${source}: services[${toString index}]: ${message}";
+      isObject = builtins.isAttrs service;
+      hostName = if isObject then service.hostName or null else null;
+      port = if isObject then service.port or null else null;
+      unknownKeys =
+        if isObject then
+          builtins.filter (key: !(builtins.elem key serviceFields)) (builtins.attrNames service)
+        else
+          [ ];
+      missingFields =
+        if isObject then builtins.filter (field: !(builtins.hasAttr field service)) serviceFields else [ ];
+    in
+    lib.optional (!isObject) (fail "must be an object")
+    ++ lib.optionals isObject (
+      map (field: fail "missing field ${field}") missingFields
+      ++ map (key: fail "unknown field ${key}") unknownKeys
+      ++ lib.optional (
+        !(builtins.isString (service.name or null)) || lib.trim (service.name or "") == ""
+      ) (fail "name must be a non-empty string")
+      ++ lib.optional (!(hostName == null || (builtins.isString hostName && lib.trim hostName != ""))) (
+        fail "hostName must be a non-empty string or null"
+      )
+      ++ lib.optional (
+        builtins.isString hostName
+        && lib.hasInfix "{instance}" hostName
+        && (module.kind or null) != "reusable"
+      ) (fail "hostName may only use {instance} in a reusable module")
+      ++ lib.optional (
+        !(builtins.isString (service.protocol or null))
+        || !(builtins.elem (service.protocol or null) serviceProtocols)
+      ) (fail "protocol must be one of ${lib.concatStringsSep ", " serviceProtocols}")
+      ++ lib.optional (!(builtins.isInt port) || port < 0) (fail "port must be an integer >= 0")
+      ++ lib.optional (
+        !(builtins.isString (service.expose or null))
+        || !(builtins.elem (service.expose or null) serviceExposes)
+      ) (fail "expose must be one of ${lib.concatStringsSep ", " serviceExposes}")
+      ++ lib.optional (
+        !(builtins.isString (service.authentication or null))
+        || !(builtins.elem (service.authentication or null) serviceAuthentications)
+      ) (fail "authentication must be one of ${lib.concatStringsSep ", " serviceAuthentications}")
     );
 
   validateFields =
@@ -66,20 +154,50 @@ let
       fail = message: "${source}: ${message}";
       kind = module.kind or null;
       id = module.id or null;
-      allowedKeys =
-        [
-          "schemaVersion"
-          "id"
-          "name"
-          "description"
-          "version"
-          "backendVersion"
-          "kind"
-          "dependencies"
-          "requiresRepositories"
-        ]
-        ++ (if kind == "meta" then [ "members" ] else [ "factory" "optionPath" "page" "reusable" "defaultInstance" ]);
+      allowedKeys = [
+        "schemaVersion"
+        "id"
+        "name"
+        "description"
+        "version"
+        "backendVersion"
+        "kind"
+        "dependencies"
+        "requiresRepositories"
+      ]
+      ++ (
+        if kind == "meta" then
+          [ "members" ]
+        else
+          [
+            "factory"
+            "optionPath"
+            "page"
+            "reusable"
+            "defaultInstance"
+            "services"
+          ]
+      );
       unknownKeys = builtins.filter (key: !(builtins.elem key allowedKeys)) (builtins.attrNames module);
+      servicesErrors =
+        if !(module ? services) then
+          [ ]
+        else if !(builtins.isList module.services) then
+          [ (fail "services must be a list") ]
+        else
+          lib.concatLists (
+            lib.imap0 (
+              index: service:
+              serviceErrors {
+                inherit
+                  source
+                  module
+                  service
+                  index
+                  ;
+              }
+            ) module.services
+          );
       pageErrors =
         if kind == "meta" then
           [ ]
@@ -88,25 +206,45 @@ let
         else if !(module ? page) then
           [ (fail "missing page") ]
         else if pageKind == "string" then
-          pageStringErrors { inherit source id; page = module.page; }
+          pageStringErrors {
+            inherit source id;
+            page = module.page;
+          }
         else
-          pagePathErrors { inherit source id; page = module.page; };
+          pagePathErrors {
+            inherit source id;
+            page = module.page;
+          };
       defaultInstanceErrors =
         if kind == "reusable" then
-          lib.optional (!(module ? defaultInstance) || !(patterns.isInstanceName (module.defaultInstance or null))) (
-            fail "defaultInstance must match ${patterns.instanceName} for a reusable module"
-          )
+          lib.optional (
+            !(module ? defaultInstance) || !(patterns.isInstanceName (module.defaultInstance or null))
+          ) (fail "defaultInstance must match ${patterns.instanceName} for a reusable module")
         else
           lib.optional ((module.defaultInstance or null) != null) (fail "defaultInstance must be null");
     in
     lib.optional (!(module ? schemaVersion)) (fail "missing schemaVersion")
-    ++ lib.optional (module.schemaVersion or null != schemaVersion) (fail "schemaVersion must be ${toString schemaVersion}")
-    ++ lib.optional (!(builtins.isString id) || !(patterns.isModuleId id)) (fail "id must match ${patterns.moduleId}")
-    ++ lib.optional (!(builtins.isString (module.name or null)) || lib.trim (module.name or "") == "") (fail "name must be a non-empty string")
-    ++ lib.optional (!(hasDescription (module.description or null))) (fail "description must be more than one word")
-    ++ lib.optional (!(isPositiveInteger (module.version or null))) (fail "version must be a positive integer")
-    ++ lib.optional (!(isPositiveInteger (module.backendVersion or null))) (fail "backendVersion must be a positive integer")
-    ++ lib.optional (!(builtins.isString kind) || !(builtins.elem kind kinds)) (fail "kind must be one of ${lib.concatStringsSep ", " kinds}")
+    ++ lib.optional (module.schemaVersion or null != schemaVersion) (
+      fail "schemaVersion must be ${toString schemaVersion}"
+    )
+    ++ lib.optional (!(builtins.isString id) || !(patterns.isModuleId id)) (
+      fail "id must match ${patterns.moduleId}"
+    )
+    ++ lib.optional (!(builtins.isString (module.name or null)) || lib.trim (module.name or "") == "") (
+      fail "name must be a non-empty string"
+    )
+    ++ lib.optional (!(hasDescription (module.description or null))) (
+      fail "description must be more than one word"
+    )
+    ++ lib.optional (!(isPositiveInteger (module.version or null))) (
+      fail "version must be a positive integer"
+    )
+    ++ lib.optional (!(isPositiveInteger (module.backendVersion or null))) (
+      fail "backendVersion must be a positive integer"
+    )
+    ++ lib.optional (!(builtins.isString kind) || !(builtins.elem kind kinds)) (
+      fail "kind must be one of ${lib.concatStringsSep ", " kinds}"
+    )
     ++ map (key: fail "unknown field ${key}") unknownKeys
     ++ referenceErrors {
       inherit source;
@@ -118,6 +256,7 @@ let
       field = "requiresRepositories";
       references = module.requiresRepositories or null;
     }
+    ++ servicesErrors
     ++ lib.optional (
       builtins.isList (module.requiresRepositories or null)
       && builtins.any (name: !(patterns.isRepositoryName name)) module.requiresRepositories
@@ -137,7 +276,8 @@ let
           !(builtins.isString (module.factory or null)) || !(patterns.isFactoryName (module.factory or null))
         ) (fail "factory must be a Nix attribute name")
         ++ lib.optional (
-          !(builtins.isString (module.optionPath or null)) || !(patterns.isOptionPath (module.optionPath or null))
+          !(builtins.isString (module.optionPath or null))
+          || !(patterns.isOptionPath (module.optionPath or null))
         ) (fail "optionPath must match ${patterns.optionPath}")
         ++ pageErrors
         ++ lib.optional (
@@ -174,10 +314,18 @@ let
       file = root + "/${source}";
       parsed = readMetadata file;
       module = parsed.value;
-      metadataErrors = if module == null then [ ] else validateFields { inherit source; inherit module; pageKind = "string"; }
-        ++ lib.optional (
-          module != null && builtins.isString (module.id or null) && (module.id or null) != directory
-        ) "${source}: id must equal the directory name";
+      metadataErrors =
+        if module == null then
+          [ ]
+        else
+          validateFields {
+            inherit source;
+            inherit module;
+            pageKind = "string";
+          }
+          ++ lib.optional (
+            module != null && builtins.isString (module.id or null) && (module.id or null) != directory
+          ) "${source}: id must equal the directory name";
       resolved =
         if module == null then
           null
@@ -193,28 +341,29 @@ let
         if module == null || module.kind == "meta" || !(builtins.isString (module.page or null)) then
           [ ]
         else
-          lib.optional (!(builtins.pathExists (root + "/${module.page}"))) "${source}: page file ${module.page} does not exist";
+          lib.optional (
+            !(builtins.pathExists (root + "/${module.page}"))
+          ) "${source}: page file ${module.page} does not exist";
       readmeErrors = lib.optional (!(builtins.pathExists (root + "/modules/${directory}/README.md"))) (
         "modules/${directory}/README.md: file does not exist"
       );
-      id =
-        if module != null && builtins.isString (module.id or null) then
-          module.id
-        else
-          directory;
+      id = if module != null && builtins.isString (module.id or null) then module.id else directory;
       errors = parsed.errors ++ metadataErrors ++ pageErrors ++ readmeErrors;
     in
     {
-      inherit directory id resolved errors;
+      inherit
+        directory
+        id
+        resolved
+        errors
+        ;
     };
 
   resolveLocalReferences =
     { modules, module }:
     let
       ids = builtins.attrNames modules;
-      referencesFor =
-        field:
-        if builtins.isList (module.${field} or null) then module.${field} else [ ];
+      referencesFor = field: if builtins.isList (module.${field} or null) then module.${field} else [ ];
       resolve =
         field:
         map (reference: "${field} entry ${toString reference} does not resolve in this repository") (
@@ -232,25 +381,29 @@ let
     root:
     let
       modulesDirectory = root + "/modules";
-      entries =
-        if builtins.pathExists modulesDirectory then
-          builtins.readDir modulesDirectory
-        else
-          { };
+      entries = if builtins.pathExists modulesDirectory then builtins.readDir modulesDirectory else { };
       directories = builtins.attrNames (
         lib.filterAttrs (name: type: type == "directory" && patterns.isModuleId name) entries
       );
       loaded = map (directory: loadModule { inherit root directory; }) directories;
       moduleList = builtins.filter (entry: builtins.isAttrs entry.resolved) loaded;
       ids = map (entry: entry.id) moduleList;
-      duplicateIds = builtins.filter (id: builtins.length (builtins.filter (other: other == id) ids) > 1) ids;
+      duplicateIds = builtins.filter (
+        id: builtins.length (builtins.filter (other: other == id) ids) > 1
+      ) ids;
       modules = builtins.listToAttrs (
         map (entry: {
           name = entry.id;
           value = entry.resolved;
         }) moduleList
       );
-      resolutionErrors = lib.concatMap (entry: resolveLocalReferences { inherit modules; module = entry.resolved; }) moduleList;
+      resolutionErrors = lib.concatMap (
+        entry:
+        resolveLocalReferences {
+          inherit modules;
+          module = entry.resolved;
+        }
+      ) moduleList;
     in
     {
       inherit modules;

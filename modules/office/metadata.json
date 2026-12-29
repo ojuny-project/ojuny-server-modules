@@ -12,5 +12,15 @@
   "dependencies": ["nextcloud"],
   "requiresRepositories": ["ojuny-server-modules"],
   "reusable": false,
-  "defaultInstance": null
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Collabora",
+      "hostName": "collabora",
+      "protocol": "http",
+      "port": 9980,
+      "expose": "proxy",
+      "authentication": "shared"
+    }
+  ]
 }

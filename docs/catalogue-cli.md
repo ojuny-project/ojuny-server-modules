@@ -14,6 +14,18 @@ repositories and does not need network access. Nix files in
 - `git` and `python3`.
 - Run as the user who owns the flake, not as root.
 
+## Manifest
+
+The manifest is the JSON file at `/etc/ojuny/server-modules/inputs.json`. It
+contains `schemaVersion`, `apiVersion`, `baseContractVersion`,
+`duplicatePolicy`, top-level `serverHost` (the configured
+`<hostname>.<domain>`), `repositories` and `modules`.
+
+Every module record has a `services` array. For service and reusable modules it
+contains the metadata service access entries; for meta-modules it is always an
+empty array. `serverHost` is the fallback `ojuny.lan` when the engine is
+evaluated without a configured host name and domain.
+
 ## Global options
 
 | Option | Meaning |
@@ -33,7 +45,9 @@ server-modules list [--repo <name>] [--json]
 ```
 
 Lists resolved modules with the repository, resolved ID, version, backend
-version, kind, installed state, dependencies and required repositories.
+version, kind, installed state, dependencies, required repositories and service
+access metadata. With `--json`, the top-level object includes `serverHost` and
+every module record includes its `services` array.
 
 ### `show`
 
@@ -42,7 +56,8 @@ server-modules show <repo>:<id> [--json]
 ```
 
 Shows metadata, dependencies, required repositories, backend version, page
-path and resolved option path.
+path, resolved option path, service access metadata and the manifest
+`serverHost`. With `--json`, the record includes `services` and `serverHost`.
 
 ### `render`
 

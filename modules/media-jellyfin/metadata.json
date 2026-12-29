@@ -12,5 +12,23 @@
   "dependencies": ["media-stack", "media-movies", "media-shows"],
   "requiresRepositories": ["ojuny-server-modules"],
   "reusable": false,
-  "defaultInstance": null
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Jellyfin",
+      "hostName": "jellyfin",
+      "protocol": "http",
+      "port": 8096,
+      "expose": "proxy",
+      "authentication": "separate"
+    },
+    {
+      "name": "Seerr",
+      "hostName": "seerr",
+      "protocol": "http",
+      "port": 5056,
+      "expose": "proxy",
+      "authentication": "shared"
+    }
+  ]
 }

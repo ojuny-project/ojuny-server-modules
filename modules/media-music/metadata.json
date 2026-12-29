@@ -12,5 +12,15 @@
   "dependencies": ["media-stack"],
   "requiresRepositories": ["ojuny-server-modules"],
   "reusable": false,
-  "defaultInstance": null
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Lidarr",
+      "hostName": "lidarr",
+      "protocol": "http",
+      "port": 8686,
+      "expose": "proxy",
+      "authentication": "none"
+    }
+  ]
 }

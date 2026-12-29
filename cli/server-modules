@@ -34,6 +34,10 @@ HEADER_RE = re.compile(
     r"#\s*@server-module\s+repo=(\S+)\s+input=(\S+)\s+id=(\S+)\s+rev=(\S+)\s+backendVersion=(\d+)"
 )
 TOKEN_RE = re.compile(r"@[A-Za-z][A-Za-z0-9]*@")
+SERVICE_FIELDS = ("name", "hostName", "protocol", "port", "expose", "authentication")
+SERVICE_PROTOCOLS = ("http", "https", "tcp", "udp")
+SERVICE_EXPOSES = ("proxy", "direct", "vpn-only", "local")
+SERVICE_AUTHENTICATIONS = ("separate", "shared", "none")
 
 
 class CliError(Exception):
@@ -94,6 +98,7 @@ class Module:
     reusable: bool
     default_instance: str | None
     members: list[str]
+    services: list[dict[str, Any]]
 
     @classmethod
     def from_json(cls, data: dict[str, Any]) -> "Module":
@@ -116,6 +121,66 @@ class Module:
             if not isinstance(value, list) or any(not isinstance(item, str) for item in value):
                 raise CliError(EXIT_MANIFEST, f"module field {key} must be a list of strings")
             return value
+
+        def service_list(key: str) -> list[dict[str, Any]]:
+            value = data.get(key, [])
+            if value is None:
+                return []
+            if not isinstance(value, list):
+                raise CliError(EXIT_MANIFEST, f"module field {key} must be a list")
+            services: list[dict[str, Any]] = []
+            for index, entry in enumerate(value):
+                prefix = f"module field {key}[{index}]"
+                if not isinstance(entry, dict):
+                    raise CliError(EXIT_MANIFEST, f"{prefix} must be an object")
+                unknown = sorted(set(entry) - set(SERVICE_FIELDS))
+                if unknown:
+                    raise CliError(EXIT_MANIFEST, f"{prefix} has unknown field {unknown[0]}")
+                missing = [field for field in SERVICE_FIELDS if field not in entry]
+                if missing:
+                    raise CliError(EXIT_MANIFEST, f"{prefix} is missing field {missing[0]}")
+                name = entry["name"]
+                if not isinstance(name, str) or not name.strip():
+                    raise CliError(EXIT_MANIFEST, f"{prefix} name must be a non-empty string")
+                host_name = entry["hostName"]
+                if host_name is not None and (
+                    not isinstance(host_name, str) or not host_name.strip()
+                ):
+                    raise CliError(
+                        EXIT_MANIFEST, f"{prefix} hostName must be a non-empty string or null"
+                    )
+                protocol = entry["protocol"]
+                if protocol not in SERVICE_PROTOCOLS:
+                    raise CliError(
+                        EXIT_MANIFEST,
+                        f"{prefix} protocol must be one of {', '.join(SERVICE_PROTOCOLS)}",
+                    )
+                port = entry["port"]
+                if not isinstance(port, int) or isinstance(port, bool) or port < 0:
+                    raise CliError(EXIT_MANIFEST, f"{prefix} port must be an integer >= 0")
+                expose = entry["expose"]
+                if expose not in SERVICE_EXPOSES:
+                    raise CliError(
+                        EXIT_MANIFEST,
+                        f"{prefix} expose must be one of {', '.join(SERVICE_EXPOSES)}",
+                    )
+                authentication = entry["authentication"]
+                if authentication not in SERVICE_AUTHENTICATIONS:
+                    raise CliError(
+                        EXIT_MANIFEST,
+                        f"{prefix} authentication must be one of {', '.join(SERVICE_AUTHENTICATIONS)}",
+                    )
+                services.append(
+                    {
+                        "name": name,
+                        "hostName": host_name,
+                        "protocol": protocol,
+                        "port": port,
+                        "expose": expose,
+                        "authentication": authentication,
+                    }
+                )
+            return services
 
         repo = text("repo")
         module_id = text("id")
@@ -150,6 +215,16 @@ class Module:
             raise CliError(EXIT_MANIFEST, f"meta module {module_id} has no members")
         if kind != "meta" and members:
             raise CliError(EXIT_MANIFEST, f"module {module_id} must not have members")
+        services = service_list("services")
+        if kind == "meta" and services:
+            raise CliError(EXIT_MANIFEST, f"meta module {module_id} must not have services")
+        if kind != "reusable" and any(
+            isinstance(service["hostName"], str) and "{instance}" in service["hostName"]
+            for service in services
+        ):
+            raise CliError(
+                EXIT_MANIFEST, f"module {module_id} may only use {{instance}} in a reusable module"
+            )
         return cls(
             repo=repo,
             id=module_id,
@@ -166,6 +241,7 @@ class Module:
             reusable=reusable,
             default_instance=default_instance,
             members=members,
+            services=services,
         )
 
 
@@ -175,6 +251,7 @@ class Manifest:
     policy: str
     api_version: int
     base_contract_version: int
+    server_host: str | None
     repositories: dict[str, Repository]
     modules: list[Module]
 
@@ -191,6 +268,11 @@ class Manifest:
         policy = data.get("duplicatePolicy", "priority")
         if policy not in {"priority", "prefix"}:
             raise CliError(EXIT_MANIFEST, f"invalid duplicatePolicy: {policy}")
+        server_host = data.get("serverHost")
+        if server_host is not None and (
+            not isinstance(server_host, str) or not server_host.strip()
+        ):
+            raise CliError(EXIT_MANIFEST, "manifest field serverHost must be a non-empty string")
         repositories: dict[str, Repository] = {}
         for entry in data.get("repositories", []):
             if not isinstance(entry, dict):
@@ -217,6 +299,7 @@ class Manifest:
             policy=policy,
             api_version=int(data.get("apiVersion", 1)),
             base_contract_version=int(data.get("baseContractVersion", 1)),
+            server_host=server_host,
             repositories=repositories,
             modules=modules,
         )
@@ -735,6 +818,7 @@ def module_record(manifest: Manifest, resolved: Resolved, installed: dict[str, I
         "rev": repository.rev,
         "dependencies": module.dependencies,
         "requiresRepositories": module.requires_repositories,
+        "services": module.services,
         "installed": page is not None,
         "installedVersion": page.backend_version if page else None,
         "available": available,
@@ -758,6 +842,7 @@ def command_list(args: argparse.Namespace, manifest: Manifest) -> int:
                 {
                     "schemaVersion": 1,
                     "duplicatePolicy": manifest.policy,
+                    "serverHost": manifest.server_host,
                     "repositories": [
                         {
                             "name": repository.name,
@@ -794,10 +879,11 @@ def command_show(args: argparse.Namespace, manifest: Manifest) -> int:
         resolved = resolve_one(manifest, module.repo, module.id)
     installed, _ = scan_installed(args.flake)
     record = module_record(manifest, resolved, installed_by_name(installed))
+    payload = {**record, "serverHost": manifest.server_host}
     if args.json:
-        print(json.dumps(record, indent=2))
+        print(json.dumps(payload, indent=2))
         return EXIT_OK
-    for key, value in record.items():
+    for key, value in payload.items():
         print(f"{key}: {value}")
     return EXIT_OK
 

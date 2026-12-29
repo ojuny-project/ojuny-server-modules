@@ -12,5 +12,23 @@
   "dependencies": [],
   "requiresRepositories": ["ojuny-server-modules"],
   "reusable": false,
-  "defaultInstance": null
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Prowlarr",
+      "hostName": "prowlarr",
+      "protocol": "http",
+      "port": 9696,
+      "expose": "proxy",
+      "authentication": "none"
+    },
+    {
+      "name": "Bazarr",
+      "hostName": "bazarr",
+      "protocol": "http",
+      "port": 6767,
+      "expose": "proxy",
+      "authentication": "none"
+    }
+  ]
 }

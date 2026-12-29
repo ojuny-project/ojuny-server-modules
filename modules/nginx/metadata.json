@@ -12,5 +12,15 @@
   "dependencies": [],
   "requiresRepositories": ["ojuny-server-modules"],
   "reusable": true,
-  "defaultInstance": "proxy1"
+  "defaultInstance": "proxy1",
+  "services": [
+    {
+      "name": "Nginx",
+      "hostName": "{instance}",
+      "protocol": "http",
+      "port": 8080,
+      "expose": "proxy",
+      "authentication": "none"
+    }
+  ]
 }

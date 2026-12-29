@@ -33,6 +33,25 @@ def run(*args: str, cwd: Path, check: bool = True) -> subprocess.CompletedProces
     return result
 
 
+def service(
+    name: str,
+    *,
+    host_name: str | None = None,
+    protocol: str = "http",
+    port: int = 8080,
+    expose: str = "proxy",
+    authentication: str = "separate",
+) -> dict:
+    return {
+        "name": name,
+        "hostName": host_name,
+        "protocol": protocol,
+        "port": port,
+        "expose": expose,
+        "authentication": authentication,
+    }
+
+
 def module(
     module_id: str,
     *,
@@ -42,6 +61,7 @@ def module(
     members: list[str] | None = None,
     reusable: bool = False,
     default_instance: str | None = None,
+    services: list[dict] | None = None,
 ) -> dict:
     entry = {
         "repo": "tests_repo",
@@ -62,6 +82,8 @@ def module(
         entry["optionPath"] = option_path or module_id.replace("-", "_")
         entry["page"] = str(PAGE)
         entry["factory"] = "mk" + "".join(part.title() for part in module_id.split("-"))
+        if services is not None:
+            entry["services"] = services
     return entry
 
 
@@ -95,15 +117,29 @@ class CliTest(unittest.TestCase):
             ],
             modules=[
                 module("databases", option_path="databases"),
-                module("nextcloud", option_path="nextcloud", dependencies=["databases"]),
+                module(
+                    "nextcloud",
+                    option_path="nextcloud",
+                    dependencies=["databases"],
+                    services=[service("Nextcloud", host_name="cloud", port=8085)],
+                ),
                 module(
                     "nginx",
                     kind="reusable",
                     option_path="nginx",
                     reusable=True,
                     default_instance="proxy1",
+                    services=[
+                        service(
+                            "Nginx",
+                            host_name="{instance}",
+                            port=8080,
+                            expose="proxy",
+                            authentication="none",
+                        )
+                    ],
                 ),
-                module("media-stack", option_path="media"),
+                module("media-stack", option_path="media", services=[]),
                 module(
                     "media",
                     kind="meta",
@@ -115,19 +151,25 @@ class CliTest(unittest.TestCase):
     def tearDown(self) -> None:
         self.temp.cleanup()
 
-    def write_manifest(self, repositories: list[dict], modules: list[dict], policy: str = "priority") -> None:
+    def write_manifest(
+        self,
+        repositories: list[dict],
+        modules: list[dict],
+        policy: str = "priority",
+        server_host: str | None = "ojuny.lan",
+    ) -> None:
+        payload = {
+            "schemaVersion": 1,
+            "apiVersion": 1,
+            "baseContractVersion": 1,
+            "duplicatePolicy": policy,
+            "repositories": repositories,
+            "modules": modules,
+        }
+        if server_host is not None:
+            payload["serverHost"] = server_host
         self.manifest.write_text(
-            json.dumps(
-                {
-                    "schemaVersion": 1,
-                    "apiVersion": 1,
-                    "baseContractVersion": 1,
-                    "duplicatePolicy": policy,
-                    "repositories": repositories,
-                    "modules": modules,
-                },
-                indent=2,
-            ),
+            json.dumps(payload, indent=2),
             encoding="utf-8",
         )
 
@@ -147,14 +189,81 @@ class CliTest(unittest.TestCase):
 
     def test_list_and_render(self) -> None:
         listed = json.loads(self.cli("--json", "list").stdout)
+        self.assertEqual(listed["serverHost"], "ojuny.lan")
         ids = {entry["id"] for entry in listed["modules"]}
         self.assertEqual(ids, {"databases", "nextcloud", "nginx", "media-stack", "media"})
+        by_id = {entry["id"]: entry for entry in listed["modules"]}
+        self.assertEqual(by_id["databases"]["services"], [])
+        self.assertEqual(by_id["nextcloud"]["services"][0]["port"], 8085)
+        self.assertEqual(by_id["nginx"]["services"][0]["hostName"], "{instance}")
+        self.assertEqual(by_id["media-stack"]["services"], [])
+        self.assertEqual(by_id["media"]["services"], [])
         rendered = json.loads(self.cli("--json", "render", "tests_repo:nextcloud").stdout)
         content = rendered["content"]
         self.assertIn("ojuny.nextcloud.enable = false;", content)
         self.assertIn('optionPath = "nextcloud";', content)
         self.assertIn("inputs.ojuny-server-modules.lib.mkNextcloud", content)
         self.assertIn("# @server-module repo=tests_repo", content)
+
+    def test_show_includes_services_and_server_host(self) -> None:
+        shown = json.loads(self.cli("--json", "show", "tests_repo:nextcloud").stdout)
+        self.assertEqual(shown["serverHost"], "ojuny.lan")
+        self.assertEqual(
+            shown["services"],
+            [
+                {
+                    "name": "Nextcloud",
+                    "hostName": "cloud",
+                    "protocol": "http",
+                    "port": 8085,
+                    "expose": "proxy",
+                    "authentication": "separate",
+                }
+            ],
+        )
+        meta = json.loads(self.cli("--json", "show", "tests_repo:media").stdout)
+        self.assertEqual(meta["services"], [])
+        self.assertEqual(meta["serverHost"], "ojuny.lan")
+
+    def test_manifest_without_server_host_and_services(self) -> None:
+        self.write_manifest(
+            repositories=[
+                {
+                    "name": "tests_repo",
+                    "input": "ojuny-server-modules",
+                    "declaredUrl": "github:tests/repo",
+                    "lockedUrl": "github:tests/repo",
+                    "rev": "abc123",
+                    "path": str(ROOT),
+                    "enabled": True,
+                    "prio": 0,
+                }
+            ],
+            modules=[module("databases", option_path="databases")],
+            server_host=None,
+        )
+        listed = json.loads(self.cli("--json", "list").stdout)
+        self.assertIsNone(listed["serverHost"])
+        self.assertEqual(listed["modules"][0]["services"], [])
+
+    def test_rejects_invalid_service_metadata(self) -> None:
+        payload = json.loads(self.manifest.read_text(encoding="utf-8"))
+        for entry in payload["modules"]:
+            if entry["id"] == "nextcloud":
+                entry["services"][0]["port"] = -1
+        self.manifest.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+        result = self.cli("list", check=False)
+        self.assertEqual(result.returncode, 10)
+        self.assertIn("port must be an integer >= 0", result.stderr)
+        payload = json.loads(self.manifest.read_text(encoding="utf-8"))
+        for entry in payload["modules"]:
+            if entry["id"] == "nextcloud":
+                entry["services"][0]["port"] = 8085
+                entry["services"][0]["protocol"] = "ftp"
+        self.manifest.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+        result = self.cli("list", check=False)
+        self.assertEqual(result.returncode, 10)
+        self.assertIn("protocol must be one of", result.stderr)
 
     def test_install_dependency_and_check(self) -> None:
         self.cli("--yes", "install", "tests_repo:nextcloud")

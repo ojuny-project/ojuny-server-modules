@@ -12,5 +12,15 @@
   "dependencies": [],
   "requiresRepositories": ["fixture"],
   "reusable": false,
-  "defaultInstance": null
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Example",
+      "hostName": "example",
+      "protocol": "http",
+      "port": 4321,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
 }

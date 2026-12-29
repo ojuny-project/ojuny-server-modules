@@ -12,5 +12,15 @@
   "dependencies": [],
   "requiresRepositories": ["ojuny-server-modules"],
   "reusable": false,
-  "defaultInstance": null
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "Hydra",
+      "hostName": "hydra",
+      "protocol": "http",
+      "port": 3000,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
 }

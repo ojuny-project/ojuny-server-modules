@@ -12,5 +12,15 @@
   "dependencies": ["media-stack"],
   "requiresRepositories": ["ojuny-server-modules"],
   "reusable": false,
-  "defaultInstance": null
+  "defaultInstance": null,
+  "services": [
+    {
+      "name": "qBittorrent",
+      "hostName": "qbt",
+      "protocol": "http",
+      "port": 8080,
+      "expose": "proxy",
+      "authentication": "separate"
+    }
+  ]
 }
